@@ -146,6 +146,7 @@ export function DeclarativeMode({ schemasData }) {
               onImport={handleImport}
               accept={DDM_ACCEPT}
               label="Import JSON"
+              tip="Open an existing declarations JSON file and edit its declarations here."
             />
             <span className="decl-note">
               Declarative Device Management · outputs JSON
@@ -156,12 +157,19 @@ export function DeclarativeMode({ schemasData }) {
               className={`preview-toggle ${showPreview ? "active" : ""}`}
               onClick={() => setShowPreview(s => !s)}
               disabled={!jsonOutput}
+              data-tip="Toggle the live-generated JSON preview; it updates as you edit."
             >
               {showPreview ? "Hide Preview" : "Preview JSON"}
             </button>
             <button
               className={`download-header-btn ${!touched ? "btn-neutral" : isValid ? "btn-valid" : "btn-invalid"}`}
               onClick={handleDownload}
+              data-tip-align="end"
+              data-tip={
+                touched && !isValid && totalErrors > 0
+                  ? `${totalErrors} required field${totalErrors !== 1 ? "s" : ""} missing`
+                  : "Download declarations.json"
+              }
             >
               Download declarations.json
               {touched && !isValid && totalErrors > 0 && (
@@ -257,6 +265,8 @@ export function DeclarativeMode({ schemasData }) {
                           e.stopPropagation();
                           removeDeclaration(d.id);
                         }}
+                        data-tip="Remove this declaration from the set."
+                        data-tip-align="end"
                       >
                         Remove
                       </button>

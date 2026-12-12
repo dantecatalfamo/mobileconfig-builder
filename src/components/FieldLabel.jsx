@@ -94,6 +94,7 @@ export function FieldLabel({
   supportedOS,
   payloadSupportedOS,
   defaultVal,
+  documentationUrl,
   onUnset,
 }) {
   const [show, setShow] = useState(false);
@@ -119,6 +120,18 @@ export function FieldLabel({
           </button>
           {show && <div className="field-desc">{description}</div>}
         </>
+      )}
+      {documentationUrl && (
+        <a
+          className="field-doc-link"
+          href={documentationUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Documentation"
+          aria-label={`Documentation for ${title || keyName}`}
+        >
+          ↗
+        </a>
       )}
       {onUnset && (
         <button

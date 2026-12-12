@@ -21,6 +21,7 @@ export function ItemPicker({ schemas, onAdd, label }) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [collapsed, setCollapsed] = useState({});
   const listRef = useRef(null);
 
   // Sort by the displayed title (what the user scans for), case-insensitively
@@ -36,24 +37,39 @@ export function ItemPicker({ schemas, onAdd, label }) {
       }),
     [schemas],
   );
-  const filtered = useMemo(() => {
+  // Apple group first, then third-party; ids is already title-sorted, so
+  // a stable partition keeps each group alphabetical by title. Groups are
+  // collapsible (state lives here, so it survives closing the picker);
+  // searching always expands both groups so matches are never hidden.
+  const { groups, visibleIds } = useMemo(() => {
     const q = search.toLowerCase();
     const matches = ids.filter(id => {
       const title = schemas[id]?.title || "";
       return id.toLowerCase().includes(q) || title.toLowerCase().includes(q);
     });
-    // Apple group first, then third-party; ids is already title-sorted, so
-    // a stable partition keeps each group alphabetical by title.
-    return [
-      ...matches.filter(id => isAppleSchema(id, schemas[id])),
-      ...matches.filter(id => !isAppleSchema(id, schemas[id])),
-    ];
-  }, [ids, search, schemas]);
+    const searching = search.trim() !== "";
+    const groups = [
+      {
+        id: "apple",
+        label: "Apple",
+        ids: matches.filter(id => isAppleSchema(id, schemas[id])),
+      },
+      {
+        id: "third",
+        label: "Third-party",
+        ids: matches.filter(id => !isAppleSchema(id, schemas[id])),
+      },
+    ].filter(g => g.ids.length);
+    const visibleIds = groups.flatMap(g =>
+      searching || !collapsed[g.id] ? g.ids : [],
+    );
+    return { groups, visibleIds };
+  }, [ids, search, schemas, collapsed]);
 
   // Reset active index when results change
   useEffect(() => {
     setActiveIdx(0);
-  }, [filtered]);
+  }, [visibleIds]);
 
   // Scroll active item into view
   useEffect(() => {
@@ -70,12 +86,12 @@ export function ItemPicker({ schemas, onAdd, label }) {
   const handleKeyDown = e => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActiveIdx(i => Math.min(i + 1, filtered.length - 1));
+      setActiveIdx(i => Math.min(i + 1, visibleIds.length - 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActiveIdx(i => Math.max(i - 1, 0));
-    } else if (e.key === "Enter" && filtered[activeIdx]) {
-      handlePick(filtered[activeIdx]);
+    } else if (e.key === "Enter" && visibleIds[activeIdx]) {
+      handlePick(visibleIds[activeIdx]);
     } else if (e.key === "Escape") {
       setOpen(false);
       setSearch("");
@@ -107,34 +123,48 @@ export function ItemPicker({ schemas, onAdd, label }) {
             className="picker-search"
           />
           <div className="picker-list" ref={listRef}>
-            {filtered.map((id, i) => {
-              const apple = isAppleSchema(id, schemas[id]);
-              const prevApple =
-                i > 0 && isAppleSchema(filtered[i - 1], schemas[filtered[i - 1]]);
+            {groups.map(g => {
+              const groupOpen = search.trim() !== "" || !collapsed[g.id];
+              const offset = groupOpen ? visibleIds.indexOf(g.ids[0]) : 0;
               return (
-                <Fragment key={id}>
-                  {apple && !prevApple && (
-                    <div className="picker-group">Apple</div>
-                  )}
-                  {!apple && (i === 0 || prevApple) && (
-                    <div className="picker-group">Third-party</div>
-                  )}
+                <Fragment key={g.id}>
                   <button
-                    className={`picker-item ${i === activeIdx ? "active" : ""}`}
-                    onMouseEnter={() => setActiveIdx(i)}
-                    onClick={() => handlePick(id)}
+                    type="button"
+                    className="picker-group"
+                    aria-expanded={groupOpen}
+                    onClick={() =>
+                      setCollapsed(c => ({ ...c, [g.id]: !c[g.id] }))
+                    }
                   >
-                    <span className="picker-title">{schemas[id]?.title || id}</span>
-                    <span className="picker-id">
-                      {schemas[id]?.payload?.declarationtype ||
-                        schemas[id]?.payload?.payloadtype ||
-                        id}
+                    <span className="picker-group-arrow">
+                      {groupOpen ? "▼" : "▶"}
                     </span>
+                    {g.label}
+                    <span className="picker-group-count">{g.ids.length}</span>
                   </button>
+                  {groupOpen &&
+                    g.ids.map((id, gi) => {
+                      const i = offset + gi;
+                      return (
+                        <button
+                          key={id}
+                          className={`picker-item ${i === activeIdx ? "active" : ""}`}
+                          onMouseEnter={() => setActiveIdx(i)}
+                          onClick={() => handlePick(id)}
+                        >
+                          <span className="picker-title">{schemas[id]?.title || id}</span>
+                          <span className="picker-id">
+                            {schemas[id]?.payload?.declarationtype ||
+                              schemas[id]?.payload?.payloadtype ||
+                              id}
+                          </span>
+                        </button>
+                      );
+                    })}
                 </Fragment>
               );
             })}
-            {!filtered.length && <div className="picker-empty">No matches</div>}
+            {!groups.length && <div className="picker-empty">No matches</div>}
           </div>
         </div>
       )}

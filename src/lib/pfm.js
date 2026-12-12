@@ -8,11 +8,13 @@
 // Field mapping (PFM -> builder schema):
 //   pfm_domain                    -> profile id + payload.payloadtype
 //   pfm_title / pfm_description   -> title / description
+//   pfm_documentation_url         -> schema documentationUrl
 //   pfm_platforms + pfm_<os>_min  -> payload.supportedOS
 //   pfm_name                      -> key
 //   pfm_title                     -> title
 //   pfm_type                      -> type ("<string>", "<integer>", ...)
 //   pfm_description               -> content
+//   pfm_documentation_url         -> documentationUrl (http/https only)
 //   pfm_require "always"          -> presence "required" (else "optional")
 //   pfm_default                   -> default
 //   pfm_range_list                -> rangelist
@@ -21,19 +23,31 @@
 //   pfm_<os>_min/_deprecated      -> supportedOS (per key)
 //   pfm_subkeys                   -> subkeys (recursive; nameless entries
 //                                    under an <array> are item schemas)
+//   PFC_SegmentedControl_*        -> keyGroups [{title, keys}] (the control's
+//   pfm_segments                    pfm_segments menus, in pfm_range_list_titles
+//                                    order; dotted keypaths group under their
+//                                    top-level key). Rendered as collapsible
+//                                    sections in the payload form.
+//   pfm_imazing_indentation_level -> indent (visual nesting of child keys)
+//   pfm_hidden                    -> hidden (not shown unless set/required)
+//   pfm_conditionals              -> conditionals (key required while a rule's
+//                                    target conditions all match)
+//   pfm_exclude / pfm_excluded    -> excludes / excludeAlways (key omitted
+//                                    from the export while a rule matches)
 //
-// Not carried over (v1): pfm_hidden (keys stay visible/editable so nothing
-// silently drops from the exported profile), pfm_exclude / pfm_conditionals
-// (dependent-key logic), pfm_value_copy / pfm_value_processor (computed
-// keys), and iMazing's Managed Client hosting choice — imported domains
-// export as ordinary top-level payloads, like the built-in catalog.
+// Not carried over: pfm_value_copy / pfm_value_processor (computed keys),
+// and iMazing's Managed Client hosting choice — imported domains export as
+// ordinary top-level payloads, like the built-in catalog. Conditions that
+// target another domain (pfm_domain) or the transient PFC_* selector
+// values can't be evaluated from this payload and never fire.
 //
 // The seven standard Payload* header keys are dropped at the top level:
 // the builder generates PayloadType/PayloadVersion/PayloadUUID/
 // PayloadIdentifier itself and its form already has PayloadDisplayName /
 // PayloadDescription fields (PayloadOrganization exists at profile level).
 // Top-level PFC_* keys are ProfileCreator/iMazing GUI selectors, not real
-// payload keys, so they are dropped too.
+// payload keys, so they are dropped too — except PFC_SegmentedControl_*
+// keys, which are consumed above as keyGroups instead.
 
 import {
   parsePlistNode,
@@ -238,6 +252,126 @@ function coerceDefault(type, value) {
   return value;
 }
 
+const unwrapScalar = v => (isTyped(v) ? v.value : v);
+
+// Keep only plain scalars (string/number/boolean) from a condition value
+// list; caps keep a hostile manifest from smuggling huge rule sets in.
+function sanitizeScalarList(raw) {
+  if (!Array.isArray(raw)) return undefined;
+  const out = [];
+  for (const item of raw.slice(0, 50)) {
+    const v = unwrapScalar(item);
+    if (
+      typeof v === "string" ||
+      typeof v === "number" ||
+      typeof v === "boolean"
+    )
+      out.push(v);
+  }
+  return out.length ? out : undefined;
+}
+
+// pfm_conditionals / pfm_exclude -> sanitized rule lists for lib/validation.
+// Rules need at least one usable target condition; conditional rules also
+// need pfm_require (without it the rule does nothing, per the format docs).
+function sanitizeConditions(rawRules, { requireRule }) {
+  if (!Array.isArray(rawRules)) return undefined;
+  const rules = [];
+  for (const rule of rawRules.slice(0, 8)) {
+    if (!rule || typeof rule !== "object") continue;
+    if (requireRule && typeof unwrapScalar(rule.pfm_require) !== "string")
+      continue;
+    if (!Array.isArray(rule.pfm_target_conditions)) continue;
+    const conditions = [];
+    for (const c of rule.pfm_target_conditions.slice(0, 8)) {
+      if (!c || typeof c !== "object") continue;
+      const target =
+        c.pfm_target != null ? String(unwrapScalar(c.pfm_target)) : "";
+      // Dotted KVC path (Dict.Key): every segment must be a safe key name.
+      if (!target.split(".").every(part => isSafePlistKey(part))) continue;
+      const cond = { target };
+      const dom =
+        c.pfm_domain != null ? String(unwrapScalar(c.pfm_domain)) : "";
+      if (dom && isSafePfmDomain(dom)) cond.domain = dom;
+      const rangeList = sanitizeScalarList(c.pfm_range_list);
+      if (rangeList) cond.rangeList = rangeList;
+      const nRangeList = sanitizeScalarList(c.pfm_n_range_list);
+      if (nRangeList) cond.nRangeList = nRangeList;
+      const containsAny = sanitizeScalarList(c.pfm_contains_any);
+      if (containsAny) cond.containsAny = containsAny;
+      const nContainsAny = sanitizeScalarList(c.pfm_n_contains_any);
+      if (nContainsAny) cond.nContainsAny = nContainsAny;
+      if (typeof unwrapScalar(c.pfm_present) === "boolean")
+        cond.present = c.pfm_present;
+      if (typeof unwrapScalar(c.pfm_value_empty) === "boolean")
+        cond.valueEmpty = c.pfm_value_empty;
+      // A condition with no matcher carries no information.
+      if (
+        cond.rangeList ||
+        cond.nRangeList ||
+        cond.containsAny ||
+        cond.nContainsAny ||
+        "present" in cond ||
+        "valueEmpty" in cond
+      )
+        conditions.push(cond);
+    }
+    if (conditions.length) rules.push({ conditions });
+  }
+  return rules.length ? rules : undefined;
+}
+
+// PFC_SegmentedControl_* subkeys -> top-level key groups. Menu order comes
+// from pfm_range_list_titles (then any leftover pfm_segments keys); keypath
+// lists are reduced to their top-level key for grouping.
+function extractKeyGroups(rawSubkeys) {
+  const groups = [];
+  for (const sk of rawSubkeys || []) {
+    if (!sk || typeof sk !== "object") continue;
+    const name = sk.pfm_name != null ? String(unwrapScalar(sk.pfm_name)) : "";
+    if (!name.startsWith("PFC_")) continue;
+    const segs = sk.pfm_segments;
+    if (!segs || typeof segs !== "object" || Array.isArray(segs)) continue;
+    const titles = [];
+    if (Array.isArray(sk.pfm_range_list_titles))
+      for (const t of sk.pfm_range_list_titles.slice(0, 16)) {
+        const title = String(unwrapScalar(t));
+        if (
+          Object.prototype.hasOwnProperty.call(segs, title) &&
+          !titles.includes(title)
+        )
+          titles.push(title);
+      }
+    for (const t of Object.keys(segs)) if (!titles.includes(t)) titles.push(t);
+    for (const title of titles.slice(0, 16)) {
+      const rawKeys = segs[title];
+      if (!Array.isArray(rawKeys)) continue;
+      const keys = [];
+      for (const kp of rawKeys.slice(0, 200)) {
+        const top = String(unwrapScalar(kp)).split(".")[0].trim();
+        if (top && isSafePlistKey(top) && !keys.includes(top)) keys.push(top);
+      }
+      if (keys.length) groups.push({ title: title.slice(0, 80), keys });
+    }
+    if (groups.length >= 16) break;
+  }
+  return groups.slice(0, 16);
+}
+
+// Documentation links come from untrusted manifests: http/https only,
+// so a crafted manifest can't smuggle javascript:/data: hrefs into the page.
+function safeHttpUrl(v) {
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  if (!s || s.length > 2048) return null;
+  try {
+    const u = new URL(s);
+    return u.protocol === "http:" || u.protocol === "https:" ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function convertSubkey(sk, { topLevel = false, arrayItem = false, warnings }) {
   if (!sk || typeof sk !== "object") return null;
   const name =
@@ -269,6 +403,8 @@ function convertSubkey(sk, { topLevel = false, arrayItem = false, warnings }) {
       ? "required"
       : "optional";
   if (sk.pfm_description) out.content = String(sk.pfm_description);
+  const docUrl = safeHttpUrl(sk.pfm_documentation_url || sk.pfm_documentation);
+  if (docUrl) out.documentationUrl = docUrl;
 
   if ("pfm_default" in sk) {
     const def = coerceDefault(type, sk.pfm_default);
@@ -289,6 +425,22 @@ function convertSubkey(sk, { topLevel = false, arrayItem = false, warnings }) {
       for (const entry of Object.values(supportedOS)) entry.supervised = true;
     out.supportedOS = supportedOS;
   }
+
+  const indent = Number.parseInt(
+    unwrapScalar(sk.pfm_imazing_indentation_level),
+    10,
+  );
+  if (Number.isInteger(indent) && indent > 0) out.indent = Math.min(indent, 4);
+  const hiddenFlag = unwrapScalar(sk.pfm_hidden);
+  if (hiddenFlag != null && hiddenFlag !== "" && hiddenFlag !== false)
+    out.hidden = true;
+  if (unwrapScalar(sk.pfm_excluded) === true) out.excludeAlways = true;
+  const conditionals = sanitizeConditions(sk.pfm_conditionals, {
+    requireRule: true,
+  });
+  if (conditionals) out.conditionals = conditionals;
+  const excludes = sanitizeConditions(sk.pfm_exclude, { requireRule: false });
+  if (excludes) out.excludes = excludes;
 
   if (Array.isArray(sk.pfm_subkeys) && sk.pfm_subkeys.length) {
     const subkeys = sk.pfm_subkeys
@@ -326,7 +478,8 @@ export function pfmToSchema(pfm, filename) {
   }
 
   const warnings = [];
-  const payloadkeys = (Array.isArray(pfm.pfm_subkeys) ? pfm.pfm_subkeys : [])
+  const rawSubkeys = Array.isArray(pfm.pfm_subkeys) ? pfm.pfm_subkeys : [];
+  const payloadkeys = rawSubkeys
     .map(sk => convertSubkey(sk, { topLevel: true, warnings }))
     .filter(Boolean);
   if (!payloadkeys.length) {
@@ -335,14 +488,20 @@ export function pfmToSchema(pfm, filename) {
 
   const platforms = Array.isArray(pfm.pfm_platforms) ? pfm.pfm_platforms : null;
   const supportedOS = supportedOsFrom(pfm, platforms);
+  const keyGroups = extractKeyGroups(rawSubkeys);
+  const documentationUrl = safeHttpUrl(
+    pfm.pfm_documentation_url || pfm.pfm_documentation,
+  );
   const schema = {
     title: pfm.pfm_title || domain,
     description: pfm.pfm_description || "",
+    ...(documentationUrl ? { documentationUrl } : {}),
     payload: {
       payloadtype: domain,
       ...(supportedOS ? { supportedOS } : {}),
     },
     payloadkeys,
+    ...(keyGroups.length ? { keyGroups } : {}),
   };
   return { id: domain, schema, warnings };
 }
@@ -398,10 +557,18 @@ export function mergePfmSchemas(existing, incoming) {
       payloadkeys.push(k);
     }
   }
+  // Key groups merge by title (incoming wins), like payloadkeys by name.
+  let keyGroups = existing.keyGroups;
+  if (incoming.keyGroups?.length) {
+    const byTitle = new Map((existing.keyGroups || []).map(g => [g.title, g]));
+    for (const g of incoming.keyGroups) byTitle.set(g.title, g);
+    keyGroups = [...byTitle.values()];
+  }
   return {
     ...existing,
     title: incoming.title || existing.title,
     description: incoming.description || existing.description,
+    documentationUrl: incoming.documentationUrl || existing.documentationUrl,
     payload: {
       ...existing.payload,
       ...incoming.payload,
@@ -411,5 +578,6 @@ export function mergePfmSchemas(existing, incoming) {
       },
     },
     payloadkeys,
+    ...(keyGroups?.length ? { keyGroups } : {}),
   };
 }

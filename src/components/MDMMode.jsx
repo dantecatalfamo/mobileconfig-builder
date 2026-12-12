@@ -742,7 +742,10 @@ export function MDMMode({ schemasData }) {
                   badge={p.payloadType}
                   title={schema?.title}
                   description={schema?.description}
+                  documentationUrl={schema?.documentationUrl}
                   payloadkeys={schema?.payloadkeys}
+                  keyGroups={schema?.keyGroups}
+                  domain={p.profileId}
                   values={p.values}
                   onChange={v => updatePayload(p.id, v)}
                   onRemove={() => removePayload(p.id)}

@@ -400,6 +400,23 @@ body {
   color: var(--green);
 }
 
+.field-doc-link {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text3);
+  text-decoration: none;
+  padding: 2px 3px;
+}
+.field-doc-link:hover {
+  color: var(--accent);
+}
+.payload-doc-link {
+  color: var(--accent);
+  white-space: nowrap;
+}
+.payload-doc-link:hover {
+  text-decoration: underline;
+}
 .unset-btn {
   margin-left: auto;
   font-size: 11px;
@@ -845,7 +862,6 @@ textarea {
   border: none;
   cursor: pointer;
   padding: 0 4px;
-  margin-left: auto;
   opacity: 0.6;
 }
 .os-details-btn:hover {
@@ -922,6 +938,52 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/*  PFM segment groups (collapsible key sections)  */
+.key-group {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.key-group-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 2px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+}
+.key-group-arrow {
+  font-size: 9px;
+  color: var(--text2);
+  opacity: 0.6;
+}
+.key-group-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+}
+.key-group-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.field-excluded {
+  opacity: 0.5;
 }
 .no-keys {
   font-size: 12px;
@@ -1523,16 +1585,33 @@ textarea {
 
 /* Picker group headers (Apple first, then third-party) */
 .picker-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
   padding: 10px 14px 5px;
   margin-top: 6px;
+  border: none;
   border-top: 1px solid var(--border);
+  background: none;
   color: var(--text2);
+  font: inherit;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
 }
 .picker-group:first-child {
   border-top: none;
   margin-top: 0;
+}
+.picker-group-arrow {
+  font-size: 9px;
+}
+.picker-group-count {
+  margin-left: auto;
+  color: var(--text3);
+  letter-spacing: normal;
 }

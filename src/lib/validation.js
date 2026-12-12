@@ -11,7 +11,70 @@ export function anyEntryKeys(keys, values, extraKnown = []) {
   return Object.keys(values || {}).filter(k => !known.has(k));
 }
 
-function collectMissing(keys, values, parentLabel) {
+// PFM dependent-key rules (pfm_conditionals / pfm_exclude), sanitized by
+// lib/pfm.js into { conditions: [{ target, domain?, rangeList?,
+// nRangeList?, containsAny?, nContainsAny?, present?, valueEmpty? }] }.
+// A rule fires when ALL its conditions match (AND); a rule list fires when
+// ANY rule fires (OR). Targets resolve against the sibling values at the
+// same level; dotted targets walk nested dicts. Conditions naming another
+// domain can't be evaluated from this payload's values, so they never fire.
+function resolveTarget(values, target) {
+  let cur = values;
+  for (const part of String(target).split(".")) {
+    if (cur == null || typeof cur !== "object") return undefined;
+    cur = cur[part];
+  }
+  return cur;
+}
+
+function scalarEq(a, b) {
+  return String(a) === String(b);
+}
+
+function conditionMet(cond, values, domain) {
+  if (cond.domain && cond.domain !== domain) return false;
+  const v = resolveTarget(values, cond.target);
+  const present = v !== undefined && v !== null && v !== "";
+  if ("present" in cond && present !== cond.present) return false;
+  if ("valueEmpty" in cond && isEmpty(v) !== cond.valueEmpty) return false;
+  if (cond.rangeList && !(present && cond.rangeList.some(x => scalarEq(x, v))))
+    return false;
+  // n_range_list also matches an unset target (the documented way to say
+  // "fires unless the target holds one of these values").
+  if (cond.nRangeList && present && cond.nRangeList.some(x => scalarEq(x, v)))
+    return false;
+  const arr = Array.isArray(v) ? v : present ? [v] : [];
+  if (
+    cond.containsAny &&
+    !arr.some(x => cond.containsAny.some(y => scalarEq(y, x)))
+  )
+    return false;
+  if (
+    cond.nContainsAny &&
+    arr.some(x => cond.nContainsAny.some(y => scalarEq(y, x)))
+  )
+    return false;
+  return true;
+}
+
+export function anyRuleMet(rules, values, domain) {
+  if (!rules?.length) return false;
+  return rules.some(
+    r =>
+      r?.conditions?.length > 0 &&
+      r.conditions.every(c => conditionMet(c, values || {}, domain)),
+  );
+}
+
+// A schema key is excluded from the export when the PFM says so
+// unconditionally (pfm_excluded) or when an exclusion rule fires.
+export function keyExcluded(keyDef, values, domain) {
+  return (
+    !!keyDef?.excludeAlways || anyRuleMet(keyDef?.excludes, values, domain)
+  );
+}
+
+function collectMissing(keys, values, parentLabel, domain) {
   const missing = [];
   for (const k of keys || []) {
     if (!k.key) continue;
@@ -24,15 +87,68 @@ function collectMissing(keys, values, parentLabel) {
       if (k.type === "<dictionary>" && Array.isArray(k.subkeys))
         for (const e of entries)
           if (values[e] != null)
-            missing.push(...collectMissing(k.subkeys, values[e], e));
+            missing.push(...collectMissing(k.subkeys, values[e], e, domain));
       continue;
     }
     const v = values?.[k.key];
-    if (k.presence === "required" && isEmpty(v)) missing.push(k.title || k.key);
-    if (k.type === "<dictionary>" && v != null && Array.isArray(k.subkeys))
-      missing.push(...collectMissing(k.subkeys, v, k.title || k.key));
+    const excluded = keyExcluded(k, values, domain);
+    const conditionallyRequired =
+      !excluded && anyRuleMet(k.conditionals, values, domain);
+    if (
+      !excluded &&
+      (k.presence === "required" || conditionallyRequired) &&
+      isEmpty(v)
+    )
+      missing.push(k.title || k.key);
+    if (
+      !excluded &&
+      k.type === "<dictionary>" &&
+      v != null &&
+      Array.isArray(k.subkeys)
+    )
+      missing.push(...collectMissing(k.subkeys, v, k.title || k.key, domain));
   }
   return missing;
+}
+
+// Soft schema constraints for set values: rangelist, numeric range, format.
+function collectInvalid(keys, values, domain) {
+  const bad = [];
+  for (const k of keys || []) {
+    if (!k.key || k.key === "ANY") continue;
+    if (keyExcluded(k, values, domain)) continue;
+    const v = values?.[k.key];
+    if (isEmpty(v)) continue;
+    const label = k.title || k.key;
+    if (Array.isArray(k.rangelist) && k.rangelist.length) {
+      const allowed = new Set(k.rangelist.map(String));
+      if (typeof v !== "object" && !allowed.has(String(v)))
+        bad.push(`${label} (not in allowed list)`);
+    }
+    if (
+      k.range &&
+      (k.type === "<integer>" || k.type === "<real>") &&
+      typeof v !== "object"
+    ) {
+      const n = Number(v);
+      if (!Number.isNaN(n)) {
+        if (typeof k.range.min === "number" && n < k.range.min)
+          bad.push(`${label} (below minimum ${k.range.min})`);
+        if (typeof k.range.max === "number" && n > k.range.max)
+          bad.push(`${label} (above maximum ${k.range.max})`);
+      }
+    }
+    if (k.format && typeof v === "string" && String(k.format).length <= 200) {
+      try {
+        if (!new RegExp(k.format).test(v)) bad.push(`${label} (format)`);
+      } catch {
+        // Ignore invalid format patterns from a bad schema/PFM.
+      }
+    }
+    if (k.type === "<dictionary>" && v != null && Array.isArray(k.subkeys))
+      bad.push(...collectInvalid(k.subkeys, v, domain));
+  }
+  return bad;
 }
 
 export function validateMDM(schemasData, meta, payloads) {
@@ -41,11 +157,12 @@ export function validateMDM(schemasData, meta, payloads) {
   if (!meta.identifier?.trim()) metaErrors.push("Identifier is required");
   const payloadErrors = {};
   for (const p of payloads) {
-    const missing = collectMissing(
-      schemasData.profiles[p.profileId]?.payloadkeys,
-      p.values,
-    );
-    if (missing.length) payloadErrors[p.id] = missing;
+    const keys = schemasData.profiles[p.profileId]?.payloadkeys;
+    const errs = [
+      ...collectMissing(keys, p.values, undefined, p.profileId),
+      ...collectInvalid(keys, p.values, p.profileId),
+    ];
+    if (errs.length) payloadErrors[p.id] = errs;
   }
   return { metaErrors, payloadErrors };
 }
@@ -53,13 +170,12 @@ export function validateMDM(schemasData, meta, payloads) {
 export function validateDeclarative(schemasData, declarations) {
   const errors = {};
   for (const d of declarations) {
+    const keys = schemasData.declarations[d.declarationId]?.payloadkeys;
     const errs = [];
     if (!d.identifier?.trim()) errs.push("Identifier is required");
     errs.push(
-      ...collectMissing(
-        schemasData.declarations[d.declarationId]?.payloadkeys,
-        d.values,
-      ),
+      ...collectMissing(keys, d.values, undefined, d.declarationId),
+      ...collectInvalid(keys, d.values, d.declarationId),
     );
     if (errs.length) errors[d.id] = errs;
   }

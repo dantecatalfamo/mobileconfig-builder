@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { generateDeclarationJSON } from "../lib/serialize";
 import { parseDeclarationJSON } from "../lib/parse";
 import { validateDeclarative } from "../lib/validation";
@@ -101,7 +101,9 @@ export function DeclarativeMode({ schemasData }) {
     [schemasData, declarations],
   );
   const isValid = !Object.keys(declErrors).length && declarations.length > 0;
-  if (isValid && showErrors) setShowErrors(false);
+  useEffect(() => {
+    if (isValid && showErrors) setShowErrors(false);
+  }, [isValid, showErrors]);
 
   const jsonOutput = useMemo(() => {
     if (!declarations.length) return null;
@@ -146,6 +148,7 @@ export function DeclarativeMode({ schemasData }) {
               onImport={handleImport}
               accept={DDM_ACCEPT}
               label="Import JSON"
+              tip="Open an existing declarations JSON file and edit its declarations here."
             />
             <span className="decl-note">
               Declarative Device Management · outputs JSON
@@ -156,12 +159,19 @@ export function DeclarativeMode({ schemasData }) {
               className={`preview-toggle ${showPreview ? "active" : ""}`}
               onClick={() => setShowPreview(s => !s)}
               disabled={!jsonOutput}
+              data-tip="Toggle the live-generated JSON preview; it updates as you edit."
             >
               {showPreview ? "Hide Preview" : "Preview JSON"}
             </button>
             <button
               className={`download-header-btn ${!touched ? "btn-neutral" : isValid ? "btn-valid" : "btn-invalid"}`}
               onClick={handleDownload}
+              data-tip-align="end"
+              data-tip={
+                touched && !isValid && totalErrors > 0
+                  ? `${totalErrors} required field${totalErrors !== 1 ? "s" : ""} missing`
+                  : "Download declarations.json"
+              }
             >
               Download declarations.json
               {touched && !isValid && totalErrors > 0 && (
@@ -257,6 +267,8 @@ export function DeclarativeMode({ schemasData }) {
                           e.stopPropagation();
                           removeDeclaration(d.id);
                         }}
+                        data-tip="Remove this declaration from the set."
+                        data-tip-align="end"
                       >
                         Remove
                       </button>

@@ -391,6 +391,15 @@ body {
   color: var(--accent);
 }
 
+/* Success/info import summary — neutral/green, not the amber warning box */
+.import-warnings--info {
+  background: rgba(var(--green-rgb), 0.08);
+  border-color: rgba(var(--green-rgb), 0.4);
+}
+.import-warnings--info .import-warnings-title {
+  color: var(--green);
+}
+
 .unset-btn {
   margin-left: auto;
   font-size: 11px;

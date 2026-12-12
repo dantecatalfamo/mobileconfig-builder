@@ -1,6 +1,34 @@
 import { typedValue, isTyped } from "./plistValue";
 
-export function parsePlistNode(node) {
+const FORBIDDEN_PLIST_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const SAFE_DOMAIN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+/** Reject keys that can pollute object prototypes or break catalog maps. */
+export function isSafePlistKey(key) {
+  if (typeof key !== "string" || key.length === 0) return false;
+  if (FORBIDDEN_PLIST_KEYS.has(key)) return false;
+  if (/[\u0000-\u001f]/.test(key)) return false;
+  return true;
+}
+
+/** PFM / reverse-DNS payload domains allowed into the catalog. */
+export function isSafePfmDomain(domain) {
+  return (
+    typeof domain === "string" &&
+    SAFE_DOMAIN_RE.test(domain) &&
+    !FORBIDDEN_PLIST_KEYS.has(domain)
+  );
+}
+
+export const MAX_PLIST_CHARS = 5 * 1024 * 1024; // 5 MiB text
+export const MAX_PLIST_DEPTH = 40;
+
+export function parsePlistNode(node, depth = 0) {
+  if (depth > MAX_PLIST_DEPTH) {
+    throw new Error(
+      `property list nesting exceeds ${MAX_PLIST_DEPTH} levels — file rejected.`,
+    );
+  }
   const tag = node.tagName;
   switch (tag) {
     case "true":
@@ -19,18 +47,20 @@ export function parsePlistNode(node) {
       return typedValue("<data>", node.textContent.replace(/\s+/g, ""));
     case "array": {
       const items = [];
-      for (const child of node.children) items.push(parsePlistNode(child));
+      for (const child of node.children)
+        items.push(parsePlistNode(child, depth + 1));
       return items;
     }
     case "dict": {
-      const obj = {};
+      // null-prototype map so attacker-controlled keys cannot touch Object.prototype
+      const obj = Object.create(null);
       const children = Array.from(node.children);
       for (let i = 0; i < children.length; i++) {
         if (children[i].tagName !== "key") continue;
         const k = children[i].textContent;
         const v = children[i + 1];
         if (!v) break;
-        obj[k] = parsePlistNode(v);
+        if (isSafePlistKey(k)) obj[k] = parsePlistNode(v, depth + 1);
         i++;
       }
       return obj;
@@ -70,7 +100,18 @@ function unwrapDict(obj, subkeys) {
 }
 
 export function parseMobileconfig(xml, schemasData) {
-  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  const text = String(xml || "");
+  if (text.length > MAX_PLIST_CHARS) {
+    throw new Error(
+      `profile is too large (${Math.round(text.length / 1024 / 1024)} MiB) — limit is ${MAX_PLIST_CHARS / 1024 / 1024} MiB.`,
+    );
+  }
+  if (text.trimStart().startsWith("bplist")) {
+    throw new Error(
+      "Binary .mobileconfig / plist is not supported — convert to XML first (plutil -convert xml1 <file>). Signed CMS-wrapped profiles must be unwrapped first.",
+    );
+  }
+  const doc = new DOMParser().parseFromString(text, "application/xml");
   if (doc.querySelector("parsererror")) {
     throw new Error(
       "Invalid XML. Signed .mobileconfig files (CMS-wrapped) are not supported — please supply the unsigned profile.",

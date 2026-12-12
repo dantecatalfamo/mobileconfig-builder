@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { generateMobileconfig } from "../lib/plist";
 import { parseMobileconfig } from "../lib/parse";
 import {
@@ -258,13 +258,25 @@ export function MDMMode({ schemasData }) {
   // import re-reads customSchemasRef to re-resolve types synchronously.
   // Serialized so concurrent registrations (full-set load + targeted
   // fetch) merge over the latest state, never a stale render snapshot.
-  const registerPfmFiles = files => {
+  const registerPfmFiles = (files, { confirmBuiltinOverrides = true } = {}) => {
     const run = async () => {
       const problems = [];
-      const nextCustom = { ...customSchemasRef.current };
-      const mergedProfiles = { ...schemasData.profiles, ...nextCustom };
-      const importedIds = [];
-      for (const file of files) {
+      const parsed = [];
+      const MAX_PFM_FILES = 300;
+      const MAX_PFM_BYTES = 2 * 1024 * 1024;
+      const batch = files.slice(0, MAX_PFM_FILES);
+      if (files.length > MAX_PFM_FILES) {
+        problems.push(
+          `Only the first ${MAX_PFM_FILES} of ${files.length} files were imported.`,
+        );
+      }
+      for (const file of batch) {
+        if (typeof file.size === "number" && file.size > MAX_PFM_BYTES) {
+          problems.push(
+            `${file.name}: file too large (${Math.round(file.size / 1024)} KiB) — limit is ${MAX_PFM_BYTES / 1024 / 1024} MiB.`,
+          );
+          continue;
+        }
         let text;
         try {
           text = await file.text();
@@ -274,15 +286,49 @@ export function MDMMode({ schemasData }) {
         }
         try {
           const { id, schema, warnings } = parsePfmManifest(text, file.name);
-          const base =
-            nextCustom[id] || schemasData.profiles[id] || null;
-          nextCustom[id] = mergePfmSchemas(base, schema);
-          mergedProfiles[id] = nextCustom[id];
-          if (!importedIds.includes(id)) importedIds.push(id);
-          for (const w of warnings || []) problems.push(`${file.name}: ${w}`);
+          parsed.push({ id, schema, warnings, fileName: file.name });
         } catch (e) {
           problems.push(`${file.name}: ${e.message}`);
         }
+      }
+      // Confirm before a local/custom PFM replaces a built-in Apple catalog
+      // entry. Default GitHub set skips this (pinned ManagedPreferences only).
+      const wouldOverride = [
+        ...new Set(
+          parsed
+            .map(p => p.id)
+            .filter(id => Object.prototype.hasOwnProperty.call(schemasData.profiles, id)),
+        ),
+      ];
+      let skipOverrides = false;
+      if (confirmBuiltinOverrides && wouldOverride.length) {
+        const listed = wouldOverride.slice(0, 20).join(", ");
+        const more =
+          wouldOverride.length > 20
+            ? ` …(+${wouldOverride.length - 20} more)`
+            : "";
+        skipOverrides = !confirm(
+          `PFM import would override built-in schema(s):\n${listed}${more}\n\nOK to override? Cancel skips those domains.`,
+        );
+      }
+      const nextCustom = { ...customSchemasRef.current };
+      const mergedProfiles = { ...schemasData.profiles, ...nextCustom };
+      const importedIds = [];
+      for (const { id, schema, warnings, fileName } of parsed) {
+        if (
+          skipOverrides &&
+          Object.prototype.hasOwnProperty.call(schemasData.profiles, id)
+        ) {
+          problems.push(
+            `${fileName}: skipped override of built-in "${id}".`,
+          );
+          continue;
+        }
+        const base = nextCustom[id] || schemasData.profiles[id] || null;
+        nextCustom[id] = mergePfmSchemas(base, schema);
+        mergedProfiles[id] = nextCustom[id];
+        if (!importedIds.includes(id)) importedIds.push(id);
+        for (const w of warnings || []) problems.push(`${fileName}: ${w}`);
       }
       if (importedIds.length) {
         customSchemasRef.current = nextCustom;
@@ -295,9 +341,9 @@ export function MDMMode({ schemasData }) {
     return result;
   };
 
-  const handleImportPfmFiles = async files => {
+  const handleImportPfmFiles = async (files, opts) => {
     const { mergedProfiles, importedIds, problems } =
-      await registerPfmFiles(files);
+      await registerPfmFiles(files, opts);
     let notice = "";
     if (importedIds.length) {
       setTouched(true);
@@ -331,7 +377,9 @@ export function MDMMode({ schemasData }) {
           setPfmStatus(`Loading PFMs from GitHub… ${done}/${total}`),
       });
       setPfmStatus("");
-      const imported = await handleImportPfmFiles(files);
+      const imported = await handleImportPfmFiles(files, {
+        confirmBuiltinOverrides: false,
+      });
       // Only mark loaded once manifests actually registered — a failed
       // load/parse must leave targeted fetching available.
       if (imported > 0) defaultSetLoaded.current = true;
@@ -370,12 +418,19 @@ export function MDMMode({ schemasData }) {
     for (const file of files) {
       const text = await file.text().catch(() => null);
       if (text == null) continue;
-      if (
-        /<key>pfm_domain<\/key>/.test(text) ||
-        file.name.toLowerCase().endsWith(".plist")
-      ) {
+      const name = file.name.toLowerCase();
+      // Content wins: require pfm_domain for PFM. A profile saved as .plist
+      // (PayloadContent) must not take the PFM path.
+      if (/<key>pfm_domain<\/key>/.test(text)) {
         pfmFiles.push(file);
-      } else if (mobileconfigText == null) {
+      } else if (
+        mobileconfigText == null &&
+        (/<key>PayloadContent<\/key>/.test(text) ||
+          /<key>PayloadType<\/key>/.test(text) ||
+          name.endsWith(".mobileconfig") ||
+          name.endsWith(".plist") ||
+          name.endsWith(".xml"))
+      ) {
         mobileconfigText = text;
       }
     }
@@ -410,7 +465,9 @@ export function MDMMode({ schemasData }) {
     [mergedSchemasData, meta, payloads],
   );
   const isValid = !metaErrors.length && !Object.keys(payloadErrors).length;
-  if (isValid && showErrors) setShowErrors(false);
+  useEffect(() => {
+    if (isValid && showErrors) setShowErrors(false);
+  }, [isValid, showErrors]);
 
   const plistOutput = useMemo(() => {
     if (!isValid) return null;
@@ -477,7 +534,7 @@ export function MDMMode({ schemasData }) {
               style={
                 pfmStatus ? { opacity: 0.65, cursor: "wait" } : undefined
               }
-              data-tip={`Load the default iMazing Profile Editor manifests from github.com/${DEFAULT_PFM_SOURCE.repo} (${DEFAULT_PFM_SOURCE.branch})`}
+              data-tip={`Load the default iMazing Profile Editor manifests from github.com/${DEFAULT_PFM_SOURCE.repo} (pinned ${DEFAULT_PFM_SOURCE.branch.slice(0, 12)}…)`}
             >
               {pfmStatus || "Import PFM Manifest(s)"}
             </button>

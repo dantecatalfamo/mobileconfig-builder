@@ -1,7 +1,9 @@
 import { isTyped } from "./plistValue";
 
 function escapeXml(s) {
+  // Strip XML 1.0 illegal control chars (keep tab/LF/CR), then escape markup.
   return String(s)
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -183,10 +185,12 @@ export function generateMobileconfig(schemasData, profileMeta, payloadForms) {
     lines.push("\t\t</dict>");
   }
   lines.push("\t</array>");
-  lines.push(
-    "\t<key>PayloadDescription</key>",
-    `\t<string>${escapeXml(profileMeta.description)}</string>`,
-  );
+  if (profileMeta.description) {
+    lines.push(
+      "\t<key>PayloadDescription</key>",
+      `\t<string>${escapeXml(profileMeta.description)}</string>`,
+    );
+  }
   lines.push(
     "\t<key>PayloadDisplayName</key>",
     `\t<string>${escapeXml(profileMeta.displayName)}</string>`,
@@ -195,10 +199,12 @@ export function generateMobileconfig(schemasData, profileMeta, payloadForms) {
     "\t<key>PayloadIdentifier</key>",
     `\t<string>${escapeXml(profileMeta.identifier)}</string>`,
   );
-  lines.push(
-    "\t<key>PayloadOrganization</key>",
-    `\t<string>${escapeXml(profileMeta.organization)}</string>`,
-  );
+  if (profileMeta.organization) {
+    lines.push(
+      "\t<key>PayloadOrganization</key>",
+      `\t<string>${escapeXml(profileMeta.organization)}</string>`,
+    );
+  }
   lines.push(
     "\t<key>PayloadRemovalDisallowed</key>",
     `\t<${profileMeta.removalDisallowed ? "true" : "false"}/>`,

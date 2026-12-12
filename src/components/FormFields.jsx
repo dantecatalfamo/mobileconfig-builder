@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { isEmpty, anyEntryKeys } from "../lib/validation";
 import { FieldLabel } from "./FieldLabel";
 import { isTyped } from "../lib/plistValue";
+import { isSecretKeyName } from "../lib/secrets";
 
 const TYPE_MAP = {
   "<string>": "text",
@@ -13,6 +15,70 @@ const TYPE_MAP = {
   "<array>": "array",
 };
 export const getInputType = kd => TYPE_MAP[kd.type || "<string>"] || "text";
+
+export function isSecretKey(keyDef) {
+  return isSecretKeyName(keyDef?.key || "", keyDef?.title || "");
+}
+
+function SecretTextInput({
+  value,
+  onChange,
+  inputType = "text",
+  min,
+  max,
+  pattern,
+  rows,
+  multiline = false,
+}) {
+  const [revealed, setRevealed] = useState(false);
+  const toggle = (
+    <button
+      type="button"
+      className="reveal-btn"
+      onClick={() => setRevealed(r => !r)}
+      data-tip={
+        revealed ? "Hide this secret value." : "Show this secret value."
+      }
+      aria-pressed={revealed}
+      aria-label={revealed ? "Hide value" : "Reveal value"}
+    >
+      {revealed ? "Hide" : "Reveal"}
+    </button>
+  );
+  if (multiline) {
+    return (
+      <div className="secret-field">
+        <textarea
+          value={value ?? ""}
+          onChange={e => onChange(e.target.value)}
+          rows={rows || 3}
+          className={revealed ? undefined : "secret-masked"}
+          style={revealed ? undefined : { WebkitTextSecurity: "disc" }}
+        />
+        {toggle}
+      </div>
+    );
+  }
+  return (
+    <div className="secret-field">
+      <input
+        type={revealed ? inputType : "password"}
+        value={value ?? ""}
+        autoComplete="off"
+        spellCheck={false}
+        onChange={e =>
+          onChange(
+            inputType === "number" ? Number(e.target.value) : e.target.value,
+          )
+        }
+        min={min}
+        max={max}
+        pattern={pattern}
+      />
+      {toggle}
+    </div>
+  );
+}
 
 // Whether a value differs from the key's default (i.e. the key is "set" and
 // will be written to the exported profile). Mirrors the omission rules in
@@ -365,13 +431,29 @@ export function FieldInput({
       </div>
     );
   }
-  if (inputType === "textarea" || type === "<data>")
+  if (inputType === "textarea" || type === "<data>") {
+    if (isSecretKey(keyDef))
+      return (
+        <SecretTextInput multiline value={value} onChange={onChange} rows={3} />
+      );
     return (
       <textarea
         value={value ?? ""}
         onChange={e => onChange(e.target.value)}
         rows={3}
         placeholder={keyDef.title || keyDef.key}
+      />
+    );
+  }
+  if (isSecretKey(keyDef) && (inputType === "text" || type === "<string>"))
+    return (
+      <SecretTextInput
+        value={value}
+        onChange={onChange}
+        inputType="text"
+        min={keyDef.range?.min}
+        max={keyDef.range?.max}
+        pattern={keyDef.format}
       />
     );
   return (

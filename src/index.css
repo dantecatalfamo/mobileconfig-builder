@@ -432,6 +432,7 @@ body {
 input[type="text"],
 input[type="number"],
 input[type="date"],
+input[type="password"],
 select,
 textarea {
   width: 100%;
@@ -449,6 +450,38 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent);
+}
+.secret-field {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  width: 100%;
+}
+.secret-field input,
+.secret-field textarea {
+  flex: 1;
+  min-width: 0;
+}
+.secret-field textarea.secret-masked {
+  -webkit-text-security: disc;
+}
+.reveal-btn {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface3);
+  color: var(--text2);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.reveal-btn:hover,
+.reveal-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 input::placeholder,
 textarea::placeholder {
@@ -1032,6 +1065,10 @@ textarea {
 .preview-actions button:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+.preview-actions button.preview-secrets-on {
+  border-color: var(--orange);
+  color: var(--orange);
 }
 .download-btn {
   border-color: var(--green) !important;

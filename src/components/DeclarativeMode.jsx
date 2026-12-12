@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { generateDeclarationJSON } from "../lib/serialize";
 import { parseDeclarationJSON } from "../lib/parse";
 import { validateDeclarative } from "../lib/validation";
@@ -101,7 +101,9 @@ export function DeclarativeMode({ schemasData }) {
     [schemasData, declarations],
   );
   const isValid = !Object.keys(declErrors).length && declarations.length > 0;
-  if (isValid && showErrors) setShowErrors(false);
+  useEffect(() => {
+    if (isValid && showErrors) setShowErrors(false);
+  }, [isValid, showErrors]);
 
   const jsonOutput = useMemo(() => {
     if (!declarations.length) return null;

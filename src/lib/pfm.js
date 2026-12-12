@@ -35,19 +35,25 @@
 // Top-level PFC_* keys are ProfileCreator/iMazing GUI selectors, not real
 // payload keys, so they are dropped too.
 
-import { parsePlistNode } from "./parse";
+import {
+  parsePlistNode,
+  isSafePlistKey,
+  isSafePfmDomain,
+  MAX_PLIST_CHARS,
+} from "./parse";
 import { isTyped } from "./plistValue";
 
 // iMazing Profile Editor's default manifest source: DigiDNA's fork of
-// ProfileManifests, branch imazing_standard (the app's online repository
-// default). The default import is scoped to the managed-preferences
+// ProfileManifests. `branch` is pinned to a commit SHA of imazing_standard
+// (supply-chain: rebuild to refresh). Scoped to managed-preferences
 // categories (apps + Apple preference domains): ManifestsApple is excluded
 // because those payload types are already covered by Apple's official
 // schemas in this builder and should not be overridden by PFMs, and the
 // ManagedPreferencesDeveloper demo manifests are not production payloads.
 export const DEFAULT_PFM_SOURCE = {
   repo: "DigiDNA/ProfileManifests",
-  branch: "imazing_standard",
+  // Pinned tip of imazing_standard as of 2026-12-11
+  branch: "c1d025439b588949ce7e7e1ac10aacd70ea6c6b4",
   pathPrefixes: [
     "Manifests/ManagedPreferencesApple/",
     "Manifests/ManagedPreferencesApplications/",
@@ -241,6 +247,10 @@ function convertSubkey(sk, { topLevel = false, arrayItem = false, warnings }) {
     if (HEADER_KEYS.has(name)) return null;
     if (name.startsWith("PFC_")) return null;
   }
+  if (name && !isSafePlistKey(name)) {
+    warnings?.push(`Dropped unsafe key name "${name}".`);
+    return null;
+  }
 
   const type = TYPE_MAP[sk.pfm_type] || "<string>";
   if (sk.pfm_type && !TYPE_MAP[sk.pfm_type]) {
@@ -309,6 +319,11 @@ export function pfmToSchema(pfm, filename) {
       "this is the profile-level Configuration manifest, not a payload — the Profile Identity fields above already cover it.",
     );
   }
+  if (!isSafePfmDomain(String(domain))) {
+    throw new Error(
+      `invalid pfm_domain "${domain}" — expected a reverse-DNS name (letters, digits, . _ -).`,
+    );
+  }
 
   const warnings = [];
   const payloadkeys = (Array.isArray(pfm.pfm_subkeys) ? pfm.pfm_subkeys : [])
@@ -336,6 +351,11 @@ export function pfmToSchema(pfm, filename) {
 // (PFM repositories ship XML; `plutil -convert xml1` fixes local files).
 export function parsePfmManifest(xmlText, filename) {
   const text = String(xmlText || "");
+  if (text.length > MAX_PLIST_CHARS) {
+    throw new Error(
+      `PFM is too large (${Math.round(text.length / 1024 / 1024)} MiB) — limit is ${MAX_PLIST_CHARS / 1024 / 1024} MiB.`,
+    );
+  }
   if (text.trimStart().startsWith("bplist")) {
     throw new Error(
       "binary plist PFMs are not supported — convert to XML first (plutil -convert xml1 <file>).",

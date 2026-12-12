@@ -1,4 +1,21 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef, useEffect, Fragment } from "react";
+
+const titleCollator = new Intl.Collator(undefined, {
+  sensitivity: "base",
+  numeric: true,
+});
+
+// Apple payloads (com.apple.* plus bare Apple domains like ".GlobalPreferences"
+// and "loginwindow") are grouped before third-party ones in the picker.
+function isAppleSchema(id, schema) {
+  const type =
+    schema?.payload?.payloadtype || schema?.payload?.declarationtype || id;
+  return (
+    type.startsWith("com.apple.") ||
+    type.startsWith(".") ||
+    type === "loginwindow"
+  );
+}
 
 export function ItemPicker({ schemas, onAdd, label }) {
   const [search, setSearch] = useState("");
@@ -6,14 +23,32 @@ export function ItemPicker({ schemas, onAdd, label }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const listRef = useRef(null);
 
-  const ids = useMemo(() => Object.keys(schemas).sort(), [schemas]);
+  // Sort by the displayed title (what the user scans for), case-insensitively
+  // with natural numbers; fall back to the id/payload type for ties. Plain
+  // id sorting buries names under ASCII order (uppercase ids first, bare
+  // ids like "ManagedInstalls" before every "com.*").
+  const ids = useMemo(
+    () =>
+      Object.keys(schemas).sort((a, b) => {
+        const ta = schemas[a]?.title || a;
+        const tb = schemas[b]?.title || b;
+        return titleCollator.compare(ta, tb) || titleCollator.compare(a, b);
+      }),
+    [schemas],
+  );
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
-    return ids.filter(id => {
+    const matches = ids.filter(id => {
       const title = schemas[id]?.title || "";
       return id.toLowerCase().includes(q) || title.toLowerCase().includes(q);
     });
-  }, [ids, search]);
+    // Apple group first, then third-party; ids is already title-sorted, so
+    // a stable partition keeps each group alphabetical by title.
+    return [
+      ...matches.filter(id => isAppleSchema(id, schemas[id])),
+      ...matches.filter(id => !isAppleSchema(id, schemas[id])),
+    ];
+  }, [ids, search, schemas]);
 
   // Reset active index when results change
   useEffect(() => {
@@ -22,7 +57,7 @@ export function ItemPicker({ schemas, onAdd, label }) {
 
   // Scroll active item into view
   useEffect(() => {
-    const el = listRef.current?.children[activeIdx];
+    const el = listRef.current?.querySelectorAll(".picker-item")[activeIdx];
     el?.scrollIntoView({ block: "nearest" });
   }, [activeIdx]);
 
@@ -49,7 +84,12 @@ export function ItemPicker({ schemas, onAdd, label }) {
 
   return (
     <div className="payload-picker">
-      <button className="add-payload-btn" onClick={() => setOpen(o => !o)}>
+      <button
+        className="add-payload-btn"
+        onClick={() => setOpen(o => !o)}
+        data-tip="Search by display name or payload type, then select one to add."
+        data-tip-align="end"
+      >
         {open ? "✕ Cancel" : `＋ ${label}`}
       </button>
       {open && (
@@ -67,21 +107,33 @@ export function ItemPicker({ schemas, onAdd, label }) {
             className="picker-search"
           />
           <div className="picker-list" ref={listRef}>
-            {filtered.map((id, i) => (
-              <button
-                key={id}
-                className={`picker-item ${i === activeIdx ? "active" : ""}`}
-                onMouseEnter={() => setActiveIdx(i)}
-                onClick={() => handlePick(id)}
-              >
-                <span className="picker-title">{schemas[id]?.title || id}</span>
-                <span className="picker-id">
-                  {schemas[id]?.payload?.declarationtype ||
-                    schemas[id]?.payload?.payloadtype ||
-                    id}
-                </span>
-              </button>
-            ))}
+            {filtered.map((id, i) => {
+              const apple = isAppleSchema(id, schemas[id]);
+              const prevApple =
+                i > 0 && isAppleSchema(filtered[i - 1], schemas[filtered[i - 1]]);
+              return (
+                <Fragment key={id}>
+                  {apple && !prevApple && (
+                    <div className="picker-group">Apple</div>
+                  )}
+                  {!apple && (i === 0 || prevApple) && (
+                    <div className="picker-group">Third-party</div>
+                  )}
+                  <button
+                    className={`picker-item ${i === activeIdx ? "active" : ""}`}
+                    onMouseEnter={() => setActiveIdx(i)}
+                    onClick={() => handlePick(id)}
+                  >
+                    <span className="picker-title">{schemas[id]?.title || id}</span>
+                    <span className="picker-id">
+                      {schemas[id]?.payload?.declarationtype ||
+                        schemas[id]?.payload?.payloadtype ||
+                        id}
+                    </span>
+                  </button>
+                </Fragment>
+              );
+            })}
             {!filtered.length && <div className="picker-empty">No matches</div>}
           </div>
         </div>

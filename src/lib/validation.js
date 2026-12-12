@@ -35,17 +35,57 @@ function collectMissing(keys, values, parentLabel) {
   return missing;
 }
 
+// Soft schema constraints for set values: rangelist, numeric range, format.
+function collectInvalid(keys, values) {
+  const bad = [];
+  for (const k of keys || []) {
+    if (!k.key || k.key === "ANY") continue;
+    const v = values?.[k.key];
+    if (isEmpty(v)) continue;
+    const label = k.title || k.key;
+    if (Array.isArray(k.rangelist) && k.rangelist.length) {
+      const allowed = new Set(k.rangelist.map(String));
+      if (typeof v !== "object" && !allowed.has(String(v)))
+        bad.push(`${label} (not in allowed list)`);
+    }
+    if (
+      k.range &&
+      (k.type === "<integer>" || k.type === "<real>") &&
+      typeof v !== "object"
+    ) {
+      const n = Number(v);
+      if (!Number.isNaN(n)) {
+        if (typeof k.range.min === "number" && n < k.range.min)
+          bad.push(`${label} (below minimum ${k.range.min})`);
+        if (typeof k.range.max === "number" && n > k.range.max)
+          bad.push(`${label} (above maximum ${k.range.max})`);
+      }
+    }
+    if (k.format && typeof v === "string" && String(k.format).length <= 200) {
+      try {
+        if (!new RegExp(k.format).test(v)) bad.push(`${label} (format)`);
+      } catch {
+        // Ignore invalid format patterns from a bad schema/PFM.
+      }
+    }
+    if (k.type === "<dictionary>" && v != null && Array.isArray(k.subkeys))
+      bad.push(...collectInvalid(k.subkeys, v));
+  }
+  return bad;
+}
+
 export function validateMDM(schemasData, meta, payloads) {
   const metaErrors = [];
   if (!meta.displayName?.trim()) metaErrors.push("Display Name is required");
   if (!meta.identifier?.trim()) metaErrors.push("Identifier is required");
   const payloadErrors = {};
   for (const p of payloads) {
-    const missing = collectMissing(
-      schemasData.profiles[p.profileId]?.payloadkeys,
-      p.values,
-    );
-    if (missing.length) payloadErrors[p.id] = missing;
+    const keys = schemasData.profiles[p.profileId]?.payloadkeys;
+    const errs = [
+      ...collectMissing(keys, p.values),
+      ...collectInvalid(keys, p.values),
+    ];
+    if (errs.length) payloadErrors[p.id] = errs;
   }
   return { metaErrors, payloadErrors };
 }
@@ -53,13 +93,12 @@ export function validateMDM(schemasData, meta, payloads) {
 export function validateDeclarative(schemasData, declarations) {
   const errors = {};
   for (const d of declarations) {
+    const keys = schemasData.declarations[d.declarationId]?.payloadkeys;
     const errs = [];
     if (!d.identifier?.trim()) errs.push("Identifier is required");
     errs.push(
-      ...collectMissing(
-        schemasData.declarations[d.declarationId]?.payloadkeys,
-        d.values,
-      ),
+      ...collectMissing(keys, d.values),
+      ...collectInvalid(keys, d.values),
     );
     if (errs.length) errors[d.id] = errs;
   }

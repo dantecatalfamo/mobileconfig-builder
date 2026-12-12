@@ -1419,3 +1419,19 @@ textarea {
     right: 8px;
   }
 }
+
+/* Picker group headers (Apple first, then third-party) */
+.picker-group {
+  padding: 10px 14px 5px;
+  margin-top: 6px;
+  border-top: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.picker-group:first-child {
+  border-top: none;
+  margin-top: 0;
+}

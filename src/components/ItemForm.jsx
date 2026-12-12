@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { FieldLabel } from "./FieldLabel";
-import { AnyEntries, FieldInput } from "./FormFields";
+import { AnyEntries, FieldInput, keyIsSet, unsetKeyValue } from "./FormFields";
 import { anyEntryKeys } from "../lib/validation";
 import { OsSupportTable } from "./OsSupportTable";
 
@@ -17,6 +17,7 @@ export function ItemForm({
   payloadSupportedOS,
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [showUnused, setShowUnused] = useState(true);
   const anyDef = payloadkeys?.find(k => k.key === "ANY");
   const namedKeys = (payloadkeys || []).filter(k => k.key !== "ANY");
   const knownKeys = [
@@ -28,6 +29,13 @@ export function ItemForm({
     (key, val) => onChange({ ...values, [key]: val }),
     [values, onChange],
   );
+  const handleUnset = useCallback(
+    keyDef => onChange(unsetKeyValue(values, keyDef)),
+    [values, onChange],
+  );
+  const unusedCount = namedKeys.filter(
+    k => k.presence !== "required" && !keyIsSet(k, values[k.key]),
+  ).length;
   return (
     <div className={`payload-form ${errors.length > 0 ? "has-errors" : ""}`}>
       <div
@@ -49,12 +57,26 @@ export function ItemForm({
               missing
             </span>
           )}
+          {namedKeys.length > 0 && (
+            <button
+              className="show-unused-btn"
+              onClick={e => {
+                e.stopPropagation();
+                setShowUnused(s => !s);
+              }}
+              data-tip="Hide keys with no value set, or show every key including unset ones."
+            >
+              {showUnused ? "Hide unused" : `Show unused (${unusedCount})`}
+            </button>
+          )}
           <button
             className="rm-payload-btn"
             onClick={e => {
               e.stopPropagation();
               onRemove();
             }}
+            data-tip="Remove this payload from the profile."
+            data-tip-align="end"
           >
             Remove
           </button>
@@ -83,6 +105,11 @@ export function ItemForm({
                 title="Display Name"
                 keyName="PayloadDisplayName"
                 description="A human-readable name shown for this individual payload in Settings. Optional — distinct from the profile-level Display Name."
+                onUnset={
+                  values.PayloadDisplayName
+                    ? () => handleUnset({ key: "PayloadDisplayName" })
+                    : undefined
+                }
               />
               <input
                 type="text"
@@ -98,6 +125,11 @@ export function ItemForm({
                 title="Description"
                 keyName="PayloadDescription"
                 description="A short description of this individual payload. Optional — distinct from the profile-level Description."
+                onUnset={
+                  values.PayloadDescription
+                    ? () => handleUnset({ key: "PayloadDescription" })
+                    : undefined
+                }
               />
               <input
                 type="text"
@@ -111,53 +143,68 @@ export function ItemForm({
             {!payloadkeys?.length && (
               <p className="no-keys">No configurable keys for this payload.</p>
             )}
-            {namedKeys.map(keyDef => {
-              const isMissing = errors.includes(keyDef.title || keyDef.key);
-              return (
-                <div
-                  key={keyDef.key}
-                  className={`field ${keyDef.presence === "required" ? "required-field" : ""} ${isMissing ? "field-missing" : ""}`}
-                >
+            {namedKeys
+              .filter(
+                keyDef =>
+                  showUnused ||
+                  keyDef.presence === "required" ||
+                  keyIsSet(keyDef, values[keyDef.key]),
+              )
+              .map(keyDef => {
+                const isMissing = errors.includes(keyDef.title || keyDef.key);
+                return (
+                  <div
+                    key={keyDef.key}
+                    className={`field ${keyDef.presence === "required" ? "required-field" : ""} ${isMissing ? "field-missing" : ""}`}
+                  >
+                    <FieldLabel
+                      title={keyDef.title}
+                      keyName={keyDef.key}
+                      description={keyDef.content}
+                      required={keyDef.presence === "required"}
+                      supportedOS={keyDef.supportedOS}
+                      payloadSupportedOS={payloadSupportedOS}
+                      defaultVal={keyDef.default}
+                      onUnset={
+                        keyDef.presence !== "required" &&
+                        keyIsSet(keyDef, values[keyDef.key])
+                          ? () => handleUnset(keyDef)
+                          : undefined
+                      }
+                    />
+                    <FieldInput
+                      keyDef={keyDef}
+                      value={values[keyDef.key]}
+                      onChange={v => handleChange(keyDef.key, v)}
+                      showErrors={showErrors}
+                      payloadSupportedOS={payloadSupportedOS}
+                    />
+                  </div>
+                );
+              })}
+            {anyDef &&
+              (showUnused ||
+                anyEntryKeys([], values, knownKeys).length > 0) && (
+                <div className="field">
                   <FieldLabel
-                    title={keyDef.title}
-                    keyName={keyDef.key}
-                    description={keyDef.content}
-                    required={keyDef.presence === "required"}
-                    supportedOS={keyDef.supportedOS}
-                    payloadSupportedOS={payloadSupportedOS}
-                    defaultVal={keyDef.default}
+                    title={anyDef.title || "Additional keys"}
+                    description={anyDef.content}
                   />
-                  <FieldInput
-                    keyDef={keyDef}
-                    value={values[keyDef.key]}
-                    onChange={v => handleChange(keyDef.key, v)}
+                  <AnyEntries
+                    anyDef={anyDef}
+                    knownKeys={knownKeys}
+                    value={values}
+                    onChange={onChange}
                     showErrors={showErrors}
                     payloadSupportedOS={payloadSupportedOS}
+                    missing={
+                      showErrors &&
+                      anyDef.presence === "required" &&
+                      !anyEntryKeys([], values, knownKeys).length
+                    }
                   />
                 </div>
-              );
-            })}
-            {anyDef && (
-              <div className="field">
-                <FieldLabel
-                  title={anyDef.title || "Additional keys"}
-                  description={anyDef.content}
-                />
-                <AnyEntries
-                  anyDef={anyDef}
-                  knownKeys={knownKeys}
-                  value={values}
-                  onChange={onChange}
-                  showErrors={showErrors}
-                  payloadSupportedOS={payloadSupportedOS}
-                  missing={
-                    showErrors &&
-                    anyDef.presence === "required" &&
-                    !anyEntryKeys([], values, knownKeys).length
-                  }
-                />
-              </div>
-            )}
+              )}
           </div>
         </>
       )}

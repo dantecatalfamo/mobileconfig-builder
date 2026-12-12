@@ -1,6 +1,6 @@
 import { typedValue, isTyped } from "./plistValue";
 
-function parsePlistNode(node) {
+export function parsePlistNode(node) {
   const tag = node.tagName;
   switch (tag) {
     case "true":
@@ -92,6 +92,7 @@ export function parseMobileconfig(xml, schemasData) {
   };
 
   const warnings = [];
+  const unknownPayloadTypes = [];
   const rawPayloads = Array.isArray(data.PayloadContent)
     ? data.PayloadContent
     : [];
@@ -105,6 +106,7 @@ export function parseMobileconfig(xml, schemasData) {
     }
     if (!schemasData.profiles[payloadType]) {
       warnings.push(`Unknown payload type "${payloadType}" — skipped.`);
+      unknownPayloadTypes.push(payloadType);
       continue;
     }
     const values = unwrapDict(
@@ -123,7 +125,7 @@ export function parseMobileconfig(xml, schemasData) {
     });
   }
 
-  return { meta, payloads, warnings };
+  return { meta, payloads, warnings, unknownPayloadTypes };
 }
 
 export function parseDeclarationJSON(jsonString, schemasData) {

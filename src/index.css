@@ -391,6 +391,22 @@ body {
   color: var(--accent);
 }
 
+.unset-btn {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text3);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1px 7px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.unset-btn:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
 .field-desc {
   width: 100%;
   font-size: 11px;
@@ -613,6 +629,45 @@ textarea {
 .rm-dict-btn:hover {
   border-color: var(--red);
   color: var(--red);
+}
+
+.show-unused-btn {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text3);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.show-unused-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* JS-driven tooltip element (see src/lib/tooltip.js). Native title
+   tooltips are unreliable, and pure-CSS :hover/:focus tips stick
+   after clicks. */
+#builder-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2000;
+  display: none;
+  max-width: 280px;
+  padding: 6px 8px;
+  background: #1f2430;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.35;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
 }
 
 /*  Payloads section  */
@@ -1418,4 +1473,20 @@ textarea {
     left: 8px;
     right: 8px;
   }
+}
+
+/* Picker group headers (Apple first, then third-party) */
+.picker-group {
+  padding: 10px 14px 5px;
+  margin-top: 6px;
+  border-top: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.picker-group:first-child {
+  border-top: none;
+  margin-top: 0;
 }

@@ -168,6 +168,7 @@ export function MDMMode({ schemasData }) {
               onImport={handleImport}
               accept={MDM_ACCEPT}
               label="Import .mobileconfig"
+              tip="Open an existing unsigned XML .mobileconfig — e.g. from iMazing — and edit its payloads. Signed profiles must be unwrapped first."
             />
           </div>
           <div className="mode-toolbar-right">
@@ -175,12 +176,19 @@ export function MDMMode({ schemasData }) {
               className={`preview-toggle ${showPreview ? "active" : ""}`}
               onClick={() => setShowPreview(s => !s)}
               disabled={!plistOutput}
+              data-tip="Toggle the live-generated XML preview; it updates as you edit."
             >
               {showPreview ? "Hide Preview" : "Preview XML"}
             </button>
             <button
               className={`download-header-btn ${!touched ? "btn-neutral" : isValid ? "btn-valid" : "btn-invalid"}`}
               onClick={handleDownload}
+              data-tip-align="end"
+              data-tip={
+                touched && !isValid
+                  ? `${totalErrors} required field${totalErrors !== 1 ? "s" : ""} missing`
+                  : `Download ${filename}`
+              }
               title={
                 touched && !isValid
                   ? `${totalErrors} required field${totalErrors !== 1 ? "s" : ""} missing`

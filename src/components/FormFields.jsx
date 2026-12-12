@@ -14,6 +14,33 @@ const TYPE_MAP = {
 };
 export const getInputType = kd => TYPE_MAP[kd.type || "<string>"] || "text";
 
+// Whether a value differs from the key's default (i.e. the key is "set" and
+// will be written to the exported profile). Mirrors the omission rules in
+// lib/plist.js entryLines.
+function isDefaultValue(value, def) {
+  if (typeof def === "boolean") return value === def || value === String(def);
+  // eslint-disable-next-line eqeqeq
+  return value == def;
+}
+
+export function keyIsSet(keyDef, value) {
+  if (value === undefined || value === null || value === "") return false;
+  if (keyDef?.default !== undefined && isDefaultValue(value, keyDef.default))
+    return false;
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === "object") return Object.keys(value).length > 0;
+  return true;
+}
+
+// Reset a key to its schema default — or remove it entirely when it has no
+// default — so the exported profile carries no key at all.
+export function unsetKeyValue(values, keyDef) {
+  const next = { ...values };
+  if (keyDef?.default !== undefined) next[keyDef.key] = keyDef.default;
+  else delete next[keyDef.key];
+  return next;
+}
+
 export function ArrayField({
   keyDef,
   value = [],
@@ -81,7 +108,11 @@ export function ArrayField({
               onChange={e => update(i, e.target.value)}
             />
           )}
-          <button className="rm-btn" onClick={() => remove(i)}>
+          <button
+            className="rm-btn"
+            onClick={() => remove(i)}
+            data-tip="Remove this item."
+          >
             ×
           </button>
         </div>
@@ -127,6 +158,11 @@ export function DictField({
               supportedOS={sk.supportedOS}
               payloadSupportedOS={payloadSupportedOS}
               defaultVal={sk.default}
+              onUnset={
+                sk.presence !== "required" && keyIsSet(sk, value[sk.key])
+                  ? () => onChange(unsetKeyValue(value, sk))
+                  : undefined
+              }
             />
             <FieldInput
               keyDef={sk}
@@ -209,7 +245,11 @@ export function AnyEntries({
               aria-label="Key name"
               onChange={e => rename(k, e.target.value)}
             />
-            <button className="rm-btn" onClick={() => remove(k)}>
+            <button
+              className="rm-btn"
+              onClick={() => remove(k)}
+              data-tip="Remove this entry."
+            >
               ×
             </button>
           </div>
@@ -314,7 +354,11 @@ export function FieldInput({
           payloadSupportedOS={payloadSupportedOS}
         />
         {keyDef.presence !== "required" && (
-          <button className="rm-dict-btn" onClick={() => onChange(undefined)}>
+          <button
+            className="rm-dict-btn"
+            onClick={() => onChange(undefined)}
+            data-tip="Remove this optional dictionary value."
+          >
             Remove
           </button>
         )}

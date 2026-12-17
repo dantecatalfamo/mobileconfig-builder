@@ -172,6 +172,32 @@ body {
   padding: 12px 24px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
+.import-busy-overlay {
+  border-style: solid;
+  pointer-events: auto;
+  cursor: wait;
+  background: rgba(0, 0, 0, 0.35);
+}
+.import-busy-overlay .import-drop-message {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.import-busy-overlay .import-drop-message::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(var(--accent-rgb), 0.25);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: import-busy-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes import-busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 .import-warnings {
   background: rgba(210, 153, 34, 0.08);
@@ -391,6 +417,48 @@ body {
   color: var(--accent);
 }
 
+/* Success/info import summary — neutral/green, not the amber warning box */
+.import-warnings--info {
+  background: rgba(var(--green-rgb), 0.08);
+  border-color: rgba(var(--green-rgb), 0.4);
+}
+.import-warnings--info .import-warnings-title {
+  color: var(--green);
+}
+
+.field-doc-link {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text3);
+  text-decoration: none;
+  padding: 2px 3px;
+}
+.field-doc-link:hover {
+  color: var(--accent);
+}
+.payload-doc-link {
+  color: var(--accent);
+  white-space: nowrap;
+}
+.payload-doc-link:hover {
+  text-decoration: underline;
+}
+.unset-btn {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text3);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1px 7px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.unset-btn:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
 .field-desc {
   width: 100%;
   font-size: 11px;
@@ -407,6 +475,7 @@ body {
 input[type="text"],
 input[type="number"],
 input[type="date"],
+input[type="password"],
 select,
 textarea {
   width: 100%;
@@ -424,6 +493,38 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent);
+}
+.secret-field {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  width: 100%;
+}
+.secret-field input,
+.secret-field textarea {
+  flex: 1;
+  min-width: 0;
+}
+.secret-field textarea.secret-masked {
+  -webkit-text-security: disc;
+}
+.reveal-btn {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface3);
+  color: var(--text2);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.reveal-btn:hover,
+.reveal-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 input::placeholder,
 textarea::placeholder {
@@ -615,6 +716,45 @@ textarea {
   color: var(--red);
 }
 
+.show-unused-btn {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text3);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.show-unused-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* JS-driven tooltip element (see src/lib/tooltip.js). Native title
+   tooltips are unreliable, and pure-CSS :hover/:focus tips stick
+   after clicks. */
+#builder-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2000;
+  display: none;
+  max-width: 280px;
+  padding: 6px 8px;
+  background: #1f2430;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.35;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
 /*  Payloads section  */
 .payloads-section {
   padding: 20px;
@@ -748,7 +888,6 @@ textarea {
   border: none;
   cursor: pointer;
   padding: 0 4px;
-  margin-left: auto;
   opacity: 0.6;
 }
 .os-details-btn:hover {
@@ -825,6 +964,52 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/*  PFM segment groups (collapsible key sections)  */
+.key-group {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.key-group-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 2px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+}
+.key-group-arrow {
+  font-size: 9px;
+  color: var(--text2);
+  opacity: 0.6;
+}
+.key-group-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+}
+.key-group-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.field-excluded {
+  opacity: 0.5;
 }
 .no-keys {
   font-size: 12px;
@@ -968,6 +1153,10 @@ textarea {
 .preview-actions button:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+.preview-actions button.preview-secrets-on {
+  border-color: var(--orange);
+  color: var(--orange);
 }
 .download-btn {
   border-color: var(--green) !important;
@@ -1418,4 +1607,37 @@ textarea {
     left: 8px;
     right: 8px;
   }
+}
+
+/* Picker group headers (Apple first, then third-party) */
+.picker-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 14px 5px;
+  margin-top: 6px;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--text2);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.picker-group:first-child {
+  border-top: none;
+  margin-top: 0;
+}
+.picker-group-arrow {
+  font-size: 9px;
+}
+.picker-group-count {
+  margin-left: auto;
+  color: var(--text3);
+  letter-spacing: normal;
 }

@@ -3,7 +3,8 @@
     "generatedAt": "2026-09-25T14:50:37.519Z",
     "profileCount": 123,
     "declarationCount": 63,
-    "source": "https://github.com/apple/device-management"
+    "source": "https://github.com/apple/device-management",
+    "appleOSVersion": "27.0"
   },
   "_appleLicense": "Copyright © 2022-2026 Apple Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a\ncopy of this software and associated documentation files (the\n\"Software\"), to deal in the Software without restriction, including\nwithout limitation the rights to use, copy, modify, merge, publish,\ndistribute, sublicense, and/or sell copies of the Software, and to\npermit persons to whom the Software is furnished to do so, subject to\nthe following conditions:\n\nThe above copyright notice and this permission notice shall be included\nin all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS\nOR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\nIN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,\nTORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE\nSOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
   "commonPayloadKeys": [
@@ -3600,8 +3601,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -3610,28 +3610,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -3695,8 +3673,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -3705,28 +3682,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -3790,8 +3745,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -3800,28 +3754,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -3885,8 +3817,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -3895,28 +3826,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -3985,8 +3894,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -3995,28 +3903,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -4085,8 +3971,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -4095,28 +3980,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -4185,8 +4048,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -4195,28 +4057,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -4280,8 +4120,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -4290,28 +4129,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -4375,8 +4192,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -4385,28 +4201,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -4470,8 +4264,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -4480,28 +4273,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -4565,8 +4336,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -4665,8 +4435,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -4675,28 +4444,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -4765,8 +4512,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -4775,28 +4521,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -4875,28 +4599,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -4975,28 +4677,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -5066,8 +4746,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -5076,28 +4755,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -5166,8 +4823,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -5176,28 +4832,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -5266,8 +4900,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -5276,28 +4909,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -5366,8 +4977,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -5376,28 +4986,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -5466,8 +5054,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -5476,28 +5063,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -5566,8 +5131,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -5576,28 +5140,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -5666,8 +5208,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -5676,28 +5217,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -5766,8 +5285,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -5776,28 +5294,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }
@@ -5867,8 +5363,7 @@
                       "presence": "optional",
                       "rangelist": [
                         "Allow",
-                        "Deny",
-                        "AllowStandardUserToSetSystemService"
+                        "Deny"
                       ],
                       "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
                     },
@@ -5877,28 +5372,6 @@
                       "type": "<string>",
                       "presence": "optional",
                       "content": "Not used."
-                    },
-                    {
-                      "key": "AEReceiverIdentifier",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The identifier of the process receiving an AppleEvent sent by the Identifier process. This identifier is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverIdentifierType",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of AEReceiverIdentifier value, either `bundleID` or `path`. This setting is required for AppleEvents service; not valid for other services."
-                    },
-                    {
-                      "key": "AEReceiverCodeRequirement",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "The code requirement for the receiving binary. This code requirement is required for AppleEvents service; not valid for other services."
                     }
                   ]
                 }

@@ -345,7 +345,18 @@ export function ArrayField({
             ) : itemSchema?.rangelist ? (
               <select
                 value={item ?? ""}
-                onChange={e => update(i, e.target.value)}
+                onChange={e => {
+                  const raw = e.target.value;
+                  if (raw === "") return update(i, raw);
+                  if (
+                    itemSchema.type === "<integer>" ||
+                    itemSchema.type === "<real>"
+                  ) {
+                    const num = Number(raw);
+                    return update(i, Number.isNaN(num) ? raw : num);
+                  }
+                  update(i, raw);
+                }}
                 aria-label={humanizeSchemaNoun(itemSchema, "Value")}
               >
                 <option value="">— select —</option>

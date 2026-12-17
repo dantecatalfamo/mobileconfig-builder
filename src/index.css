@@ -1582,9 +1582,37 @@ textarea {
 .footer-info a:hover {
   color: var(--text2);
 }
-.footer-info a.schema-stale {
+.footer-info a.schema-stale,
+.footer-schema-btn.schema-stale {
   color: var(--orange);
   font-weight: 600;
+}
+.footer-schema-btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.footer-schema-btn:hover:not(:disabled) {
+  color: var(--text2);
+}
+.footer-schema-btn:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.footer-schema-error {
+  color: var(--red);
+}
+.app-schema-busy {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
 }
 .license-details summary {
   font-size: 12px;

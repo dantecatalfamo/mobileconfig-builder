@@ -30,9 +30,13 @@ The app has two modes, switchable in the header:
 
 ## Updating schemas
 
+Prefer an explicit checkout of Apple’s official **`release`** branch (not `seed_*`). The submodule is often detached at an older tag, and `update-schemas:pull` alone can leave that pin in place:
+
 ```bash
-npm run update-schemas:pull   # pull latest from Apple's repo + regenerate src/schemas.json
+git -C device-management fetch origin release
+git -C device-management checkout --detach origin/release
+npm run update-schemas   # prints Apple schema OS X.Y into schemas.json _meta
 npm run build
 ```
 
-`npm run update-schemas` regenerates from the current submodule checkout without fetching. The `prebuild` hook runs this automatically on every build.
+`npm run update-schemas:pull` still works as a shorter path when the submodule already tracks `release`. `npm run update-schemas` regenerates from the current submodule checkout without fetching. The `prebuild` hook runs this automatically on every build. The generator records the submodule README OS version as `_meta.appleOSVersion`. The footer compares that to GitHub `release` (not `seed_*`). When live is newer, **Load Apple schema X.Y** downloads the official YAML for this tab only (same SCEP/PPPC patches as `update-schemas`). Reload restores the baked catalog.

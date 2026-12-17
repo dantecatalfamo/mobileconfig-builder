@@ -128,7 +128,7 @@ export const DEFAULT_PFM_SOURCE = {
 // GitHub API, files via raw.githubusercontent.com) as File objects named by
 // basename, ready for the same import path as locally picked files.
 // Throws with a fallback hint on network/HTTP failures (offline, rate
-// limits, browsers that block external fetches).
+// limits, embedded browsers that block external fetches).
 export async function fetchDefaultPfmFiles({
   onProgress,
   source = DEFAULT_PFM_SOURCE,
@@ -141,7 +141,7 @@ export async function fetchDefaultPfmFiles({
     });
   } catch (e) {
     throw new Error(
-      `could not reach the GitHub API (${e.message}). Use “PFM from File(s)” to import manifest files instead.`,
+      `could not reach the GitHub API (${e.message}). Use “PFM from File(s)” to import from this Mac instead.`,
     );
   }
   if (!treeRes.ok) {

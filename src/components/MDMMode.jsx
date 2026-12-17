@@ -710,7 +710,7 @@ export function MDMMode({ schemasData }) {
               onImportFiles={handleImportPfmFiles}
               accept={PFM_ACCEPT}
               label="PFM from File(s)…"
-              tip="Import custom or override PFM manifest(s) (e.g. from ~/Documents/imazing-manifests)"
+              tip="Import custom or override PFM manifest(s) from this Mac (e.g. ~/Documents/imazing-manifests)"
               multiple
               disabled={importBusy}
             />

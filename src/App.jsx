@@ -123,31 +123,42 @@ export default function App() {
         <DeclarativeMode schemasData={catalog} />
       )}
 
-      <footer className="app-footer">
+      <footer className="app-footer app-footer-compact">
         <div className="footer-info">
           <div className="footer-left">
-            <span>© 2026 Dante Catalfamo</span>
+            <span>© Dante Catalfamo</span>
             <span className="footer-sep">·</span>
-            <span>AGPL-3.0</span>
+            <a
+              href="https://github.com/dantecatalfamo/mobileconfig-builder/blob/master/LICENSE"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              AGPL-3.0
+            </a>
             <span className="footer-sep">·</span>
             <a
               href="https://github.com/dantecatalfamo/mobileconfig-builder"
               target="_blank"
               rel="noopener noreferrer"
             >
-              GitHub
+              Source
             </a>
-          </div>
-          <span>
-            Schema built{" "}
-            {new Date(catalog._meta.generatedAt).toLocaleDateString(
-              undefined,
-              { year: "numeric", month: "short", day: "numeric" },
+            {catalog._appleLicense && (
+              <>
+                <span className="footer-sep">·</span>
+                <details className="license-details license-details-inline">
+                  <summary>
+                    {catalogOS
+                      ? `Apple schemas ${catalogOS} (MIT)`
+                      : "Apple schemas (MIT)"}
+                  </summary>
+                  <pre className="license-text">{catalog._appleLicense}</pre>
+                </details>
+              </>
             )}
-            {catalogOS ? ` · Apple ${catalogOS}` : ""}
             {(schemaStale || schemaFetchStatus) && (
               <>
-                {" · "}
+                <span className="footer-sep">·</span>
                 <button
                   type="button"
                   className="footer-schema-btn schema-stale"
@@ -163,18 +174,12 @@ export default function App() {
             )}
             {schemaFetchError && (
               <>
-                {" · "}
+                <span className="footer-sep">·</span>
                 <span className="footer-schema-error">{schemaFetchError}</span>
               </>
             )}
-          </span>
+          </div>
         </div>
-        {catalog._appleLicense && (
-          <details className="license-details">
-            <summary>Schema data sourced from Apple Inc. — MIT License</summary>
-            <pre className="license-text">{catalog._appleLicense}</pre>
-          </details>
-        )}
       </footer>
     </div>
   );

@@ -1614,6 +1614,43 @@ textarea {
   inset: 0;
   z-index: 400;
 }
+
+/* Compact single-line attribution footer */
+.app-footer-compact {
+  padding: 6px 20px 10px;
+  gap: 0;
+}
+.app-footer-compact .footer-info {
+  font-size: 11px;
+  justify-content: flex-start;
+}
+.app-footer-compact .footer-info a,
+.app-footer-compact .license-details-inline summary,
+.app-footer-compact .footer-schema-btn {
+  font-size: 11px;
+}
+.license-details-inline {
+  display: inline;
+}
+.license-details-inline summary {
+  display: inline;
+  list-style: none;
+}
+.license-details-inline summary::-webkit-details-marker {
+  display: none;
+}
+.license-details-inline summary::before {
+  content: none;
+}
+.license-details-inline[open] summary::before {
+  content: none;
+}
+.license-details-inline .license-text {
+  display: block;
+  margin-top: 8px;
+  max-height: 120px;
+  overflow: auto;
+}
 .license-details summary {
   font-size: 12px;
   color: var(--text3);

@@ -56,6 +56,56 @@ import {
   MAX_PLIST_CHARS,
 } from "./parse";
 import { isTyped } from "./plistValue";
+import { safeFormatPattern } from "./validation";
+
+const MAX_PFM_DOWNLOAD_CHARS = 2 * 1024 * 1024;
+const MAX_GITHUB_TREE_CHARS = 8 * 1024 * 1024;
+const MAX_DEFAULT_PFM_FILES = 300;
+
+/** Read a fetch Response body, aborting once it exceeds maxChars. */
+async function readCappedText(res, maxChars, label) {
+  const cl = Number(res.headers.get("content-length"));
+  if (Number.isFinite(cl) && cl > maxChars) {
+    throw new Error(
+      `${label} is too large (${Math.round(cl / 1024 / 1024)} MiB).`,
+    );
+  }
+  if (!res.body || typeof res.body.getReader !== "function") {
+    const text = await res.text();
+    if (text.length > maxChars) {
+      throw new Error(
+        `${label} is too large (${Math.round(text.length / 1024 / 1024)} MiB).`,
+      );
+    }
+    return text;
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.byteLength;
+    if (received > maxChars) {
+      try {
+        await reader.cancel();
+      } catch {
+        /* ignore */
+      }
+      throw new Error(
+        `${label} is too large (${Math.round(received / 1024 / 1024)} MiB).`,
+      );
+    }
+    chunks.push(value);
+  }
+  const buf = new Uint8Array(received);
+  let offset = 0;
+  for (const c of chunks) {
+    buf.set(c, offset);
+    offset += c.byteLength;
+  }
+  return new TextDecoder("utf-8").decode(buf);
+}
 
 // iMazing Profile Editor's default manifest source: DigiDNA's fork of
 // ProfileManifests. `branch` is pinned to a commit SHA of imazing_standard
@@ -99,7 +149,17 @@ export async function fetchDefaultPfmFiles({
       `GitHub tree request failed (HTTP ${treeRes.status}). Use “PFM from File(s)” instead.`,
     );
   }
-  const tree = await treeRes.json();
+  const treeText = await readCappedText(
+    treeRes,
+    MAX_GITHUB_TREE_CHARS,
+    "GitHub tree listing",
+  );
+  let tree;
+  try {
+    tree = JSON.parse(treeText);
+  } catch {
+    throw new Error("GitHub tree listing was not valid JSON.");
+  }
   const paths = (tree.tree || [])
     .filter(
       e =>
@@ -108,7 +168,8 @@ export async function fetchDefaultPfmFiles({
         e.path.endsWith(".plist"),
     )
     .map(e => e.path)
-    .sort();
+    .sort()
+    .slice(0, MAX_DEFAULT_PFM_FILES);
   if (!paths.length) {
     throw new Error(
       `no PFM manifests found under ${source.pathPrefixes.join(" or ")} in ${source.repo}@${source.branch}.`,
@@ -126,13 +187,24 @@ export async function fetchDefaultPfmFiles({
       if (!res.ok) {
         throw new Error(`download failed for ${path} (HTTP ${res.status}).`);
       }
-      const text = await res.text();
-      files.push(new File([text], path.split("/").pop(), { type: "text/xml" }));
+      let text;
+      try {
+        text = await readCappedText(res, MAX_PFM_DOWNLOAD_CHARS, path);
+      } catch {
+        done++;
+        onProgress?.(done, paths.length);
+        continue;
+      }
+      files.push(
+        new File([text], path.split("/").pop(), { type: "text/xml" }),
+      );
       done++;
       onProgress?.(done, paths.length);
     }
   };
-  await Promise.all(Array.from({ length: Math.min(8, paths.length) }, worker));
+  await Promise.all(
+    Array.from({ length: Math.min(8, paths.length) }, worker),
+  );
   files.sort((a, b) => a.name.localeCompare(b.name));
   return files;
 }
@@ -144,49 +216,53 @@ export async function fetchDefaultPfmFiles({
 // found; domains with no manifest in the repo are reported as missing.
 export async function fetchPfmFilesForDomains(
   domains,
-  { source = DEFAULT_PFM_SOURCE } = {},
+  { source = DEFAULT_PFM_SOURCE, onProgress } = {},
 ) {
   const wanted = [...new Set((domains || []).filter(Boolean))];
   const files = [];
   const missing = [];
   const unreachable = [];
+  let done = 0;
+  const total = wanted.length;
   const fetchOne = async domain => {
-    // Domains come from the imported profile itself — only allow plain
-    // reverse-DNS names into the request path.
-    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(domain)) {
-      missing.push(domain);
-      return;
-    }
-    const name = `${domain}.plist`;
-    let saw404 = false;
-    let sawError = false;
-    for (const prefix of source.pathPrefixes) {
-      const url = `https://raw.githubusercontent.com/${source.repo}/${source.branch}/${prefix}${name}`;
-      try {
-        const res = await fetch(url);
-        if (!res.ok) {
-          saw404 = true;
-          continue;
-        }
-        const text = await res.text();
-        files.push(new File([text], name, { type: "text/xml" }));
+    try {
+      // Domains come from the imported profile itself — only allow plain
+      // reverse-DNS names into the request path.
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(domain)) {
+        missing.push(domain);
         return;
-      } catch {
-        sawError = true;
       }
+      const name = `${domain}.plist`;
+      let saw404 = false;
+      let sawError = false;
+      for (const prefix of source.pathPrefixes) {
+        const url = `https://raw.githubusercontent.com/${source.repo}/${source.branch}/${prefix}${name}`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) {
+            saw404 = true;
+            continue;
+          }
+          const text = await readCappedText(res, MAX_PFM_DOWNLOAD_CHARS, name);
+          files.push(new File([text], name, { type: "text/xml" }));
+          return;
+        } catch {
+          sawError = true;
+        }
+      }
+      // A clean 404 from every prefix is final; any network/body error is
+      // transient — the caller retries those on the next import.
+      (saw404 && !sawError ? missing : unreachable).push(domain);
+    } finally {
+      done++;
+      onProgress?.(done, total);
     }
-    // A clean 404 from every prefix is final; any network/body error is
-    // transient — the caller retries those on the next import.
-    (saw404 && !sawError ? missing : unreachable).push(domain);
   };
   const queue = [...wanted];
   await Promise.all(
-    Array.from(
-      { length: Math.min(4, Math.max(1, wanted.length)) },
-      async () => {
-        while (queue.length) await fetchOne(queue.shift());
-      },
-    ),
+    Array.from({ length: Math.min(4, Math.max(1, wanted.length)) }, async () => {
+      while (queue.length) await fetchOne(queue.shift());
+    }),
   );
   return { files, missing, unreachable };
 }
@@ -227,8 +303,7 @@ function supportedOsFrom(obj, platforms) {
   for (const { os, min, deprecated } of OS_FIELDS) {
     if (platforms && !platforms.includes(os)) continue;
     const entry = {};
-    if (obj[min] != null && obj[min] !== "")
-      entry.introduced = String(obj[min]);
+    if (obj[min] != null && obj[min] !== "") entry.introduced = String(obj[min]);
     if (obj[deprecated] != null && obj[deprecated] !== "")
       entry.deprecated = String(obj[deprecated]);
     if (Object.keys(entry).length) out[os] = entry;
@@ -242,10 +317,7 @@ function coerceDefault(type, value) {
     if (value === "true" || value === 1) return true;
     if (value === "false" || value === 0) return false;
   }
-  if (
-    (type === "<integer>" || type === "<real>") &&
-    typeof value === "string"
-  ) {
+  if ((type === "<integer>" || type === "<real>") && typeof value === "string") {
     const n = Number(value);
     if (!Number.isNaN(n)) return type === "<integer>" ? Math.trunc(n) : n;
   }
@@ -261,11 +333,7 @@ function sanitizeScalarList(raw) {
   const out = [];
   for (const item of raw.slice(0, 50)) {
     const v = unwrapScalar(item);
-    if (
-      typeof v === "string" ||
-      typeof v === "number" ||
-      typeof v === "boolean"
-    )
+    if (typeof v === "string" || typeof v === "number" || typeof v === "boolean")
       out.push(v);
   }
   return out.length ? out : undefined;
@@ -328,7 +396,8 @@ function extractKeyGroups(rawSubkeys) {
   const groups = [];
   for (const sk of rawSubkeys || []) {
     if (!sk || typeof sk !== "object") continue;
-    const name = sk.pfm_name != null ? String(unwrapScalar(sk.pfm_name)) : "";
+    const name =
+      sk.pfm_name != null ? String(unwrapScalar(sk.pfm_name)) : "";
     if (!name.startsWith("PFC_")) continue;
     const segs = sk.pfm_segments;
     if (!segs || typeof segs !== "object" || Array.isArray(segs)) continue;
@@ -342,7 +411,8 @@ function extractKeyGroups(rawSubkeys) {
         )
           titles.push(title);
       }
-    for (const t of Object.keys(segs)) if (!titles.includes(t)) titles.push(t);
+    for (const t of Object.keys(segs))
+      if (!titles.includes(t)) titles.push(t);
     for (const title of titles.slice(0, 16)) {
       const rawKeys = segs[title];
       if (!Array.isArray(rawKeys)) continue;
@@ -403,20 +473,25 @@ function convertSubkey(sk, { topLevel = false, arrayItem = false, warnings }) {
       ? "required"
       : "optional";
   if (sk.pfm_description) out.content = String(sk.pfm_description);
-  const docUrl = safeHttpUrl(sk.pfm_documentation_url || sk.pfm_documentation);
+  const docUrl = safeHttpUrl(
+    sk.pfm_documentation_url || sk.pfm_documentation,
+  );
   if (docUrl) out.documentationUrl = docUrl;
 
   if ("pfm_default" in sk) {
     const def = coerceDefault(type, sk.pfm_default);
     if (def !== "") out.default = def;
   }
-  if (Array.isArray(sk.pfm_range_list) && sk.pfm_range_list.length)
-    out.rangelist = sk.pfm_range_list;
+  if (Array.isArray(sk.pfm_range_list) && sk.pfm_range_list.length) {
+    const rangelist = sanitizeScalarList(sk.pfm_range_list);
+    if (rangelist) out.rangelist = rangelist;
+  }
   const range = {};
   if (typeof sk.pfm_range_min === "number") range.min = sk.pfm_range_min;
   if (typeof sk.pfm_range_max === "number") range.max = sk.pfm_range_max;
   if (Object.keys(range).length) out.range = range;
-  if (sk.pfm_format) out.format = String(sk.pfm_format);
+  const format = safeFormatPattern(sk.pfm_format);
+  if (format) out.format = format;
 
   const supportedOS = supportedOsFrom(sk, null);
   if (supportedOS) {
@@ -486,7 +561,9 @@ export function pfmToSchema(pfm, filename) {
     throw new Error(`"${domain}" defines no configurable keys.`);
   }
 
-  const platforms = Array.isArray(pfm.pfm_platforms) ? pfm.pfm_platforms : null;
+  const platforms = Array.isArray(pfm.pfm_platforms)
+    ? pfm.pfm_platforms
+    : null;
   const supportedOS = supportedOsFrom(pfm, platforms);
   const keyGroups = extractKeyGroups(rawSubkeys);
   const documentationUrl = safeHttpUrl(
@@ -560,7 +637,9 @@ export function mergePfmSchemas(existing, incoming) {
   // Key groups merge by title (incoming wins), like payloadkeys by name.
   let keyGroups = existing.keyGroups;
   if (incoming.keyGroups?.length) {
-    const byTitle = new Map((existing.keyGroups || []).map(g => [g.title, g]));
+    const byTitle = new Map(
+      (existing.keyGroups || []).map(g => [g.title, g]),
+    );
     for (const g of incoming.keyGroups) byTitle.set(g.title, g);
     keyGroups = [...byTitle.values()];
   }

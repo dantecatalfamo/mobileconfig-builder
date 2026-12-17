@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { assertFileSize } from "../lib/parse";
 
 export function ImportButton({
   onImport,
@@ -7,10 +8,16 @@ export function ImportButton({
   label,
   multiple = false,
   tip,
+  disabled = false,
+  busyLabel,
 }) {
   const inputRef = useRef(null);
 
   const handleChange = async e => {
+    if (disabled) {
+      e.target.value = "";
+      return;
+    }
     const files = [...(e.target.files || [])];
     e.target.value = "";
     if (!files.length) return;
@@ -18,8 +25,13 @@ export function ImportButton({
       await onImportFiles(files);
       return;
     }
-    const text = await files[0].text();
-    onImport(text, files[0].name);
+    try {
+      assertFileSize(files[0]);
+      const text = await files[0].text();
+      await onImport(text, files[0].name);
+    } catch (err) {
+      await onImport(err, files[0].name);
+    }
   };
 
   return (
@@ -27,15 +39,18 @@ export function ImportButton({
       <button
         className="import-btn"
         data-tip={tip}
+        disabled={disabled}
+        style={disabled ? { opacity: 0.65, cursor: "wait" } : undefined}
         onClick={() => inputRef.current?.click()}
       >
-        {label}
+        {busyLabel || label}
       </button>
       <input
         ref={inputRef}
         type="file"
         accept={accept}
         multiple={multiple}
+        disabled={disabled}
         onChange={handleChange}
         style={{ display: "none" }}
       />

@@ -1,6 +1,15 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { generateMobileconfig } from "../lib/plist";
-import { parseMobileconfig } from "../lib/parse";
+import {
+  parseMobileconfig,
+  assertFileSize,
+  identityString,
+  newUpperUUID,
+  makePayloadIdentifier,
+  MAX_PAYLOADS,
+  MAX_UNKNOWN_PFM_FETCH,
+  MAX_MCX_HOSTED_DOMAINS,
+} from "../lib/parse";
 import {
   parsePfmManifest,
   mergePfmSchemas,
@@ -25,6 +34,7 @@ const DEFAULT_META = {
   description: "",
   scope: "System",
   removalDisallowed: false,
+  uuid: "",
 };
 const MDM_ACCEPT =
   ".mobileconfig,application/x-apple-aspen-config,application/xml,text/xml";
@@ -71,8 +81,43 @@ function mcxDomainSettings(entry) {
     : null;
 }
 
+function takenIdentifiers(payloads) {
+  return new Set(
+    (payloads || []).map(p => p.payloadIdentifier).filter(Boolean),
+  );
+}
+
+function assignPayloadIdentity(p, profileIdentifier, taken) {
+  const payloadUUID = identityString(p.payloadUUID) || newUpperUUID();
+  let payloadIdentifier = identityString(p.payloadIdentifier);
+  if (!payloadIdentifier) {
+    payloadIdentifier = makePayloadIdentifier(
+      profileIdentifier,
+      p.payloadType,
+      payloadUUID,
+    );
+  }
+  while (taken.has(payloadIdentifier)) {
+    payloadIdentifier = makePayloadIdentifier(
+      profileIdentifier,
+      p.payloadType,
+      newUpperUUID(),
+    );
+  }
+  taken.add(payloadIdentifier);
+  if (
+    payloadUUID === p.payloadUUID &&
+    payloadIdentifier === p.payloadIdentifier
+  )
+    return p;
+  return { ...p, payloadUUID, payloadIdentifier };
+}
+
 export function MDMMode({ schemasData }) {
-  const [meta, setMeta] = useState(DEFAULT_META);
+  const [meta, setMeta] = useState(() => ({
+    ...DEFAULT_META,
+    uuid: newUpperUUID(),
+  }));
   const [payloads, setPayloads] = useState([]);
   const [showPreview, setShowPreview] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -90,6 +135,9 @@ export function MDMMode({ schemasData }) {
   const customSchemasRef = useRef({});
   const registerChain = useRef(Promise.resolve());
   const [pfmStatus, setPfmStatus] = useState("");
+  // Shown while a .mobileconfig import auto-fetches unknown domains' PFMs.
+  const [importStatus, setImportStatus] = useState("");
+  const importBusy = !!(importStatus || pfmStatus);
   const mergedSchemasData = useMemo(
     () =>
       Object.keys(customSchemas).length
@@ -116,12 +164,19 @@ export function MDMMode({ schemasData }) {
     meta.description !== DEFAULT_META.description;
 
   const handleImport = async text => {
-    if (
-      hasContent &&
-      !confirm("Replace the current profile with the imported one?")
-    )
+    if (text instanceof Error) {
+      setWarnings([`Import failed: ${text.message}`]);
+      setImportNotice("");
       return;
+    }
+    setImportStatus("Importing profile…");
     try {
+      await new Promise(r => setTimeout(r, 0));
+      if (
+        hasContent &&
+        !confirm("Replace the current profile with the imported one?")
+      )
+        return;
       let r = parseMobileconfig(text, mergedSchemasData);
       let custom = customSchemasRef.current;
       const mcxDomains = parsed => [
@@ -130,7 +185,9 @@ export function MDMMode({ schemasData }) {
             .filter(
               p => p.profileId === "com.apple.ManagedClient.preferences",
             )
-            .flatMap(p => Object.keys(mcxContent(p))),
+            .flatMap(p =>
+              Object.keys(mcxContent(p)).slice(0, MAX_MCX_HOSTED_DOMAINS),
+            ),
         ),
       ];
       // Resolve payload types this catalog doesn't know — skipped top-level
@@ -141,7 +198,7 @@ export function MDMMode({ schemasData }) {
         ...(r.unknownPayloadTypes || []),
         ...mcxDomains(r).filter(d => !custom[d]),
       ];
-      const needed = [
+      let needed = [
         ...new Set(
           unresolved.filter(
             d =>
@@ -152,19 +209,38 @@ export function MDMMode({ schemasData }) {
         ),
       ];
       let autoProblems = [];
+      if (needed.length > MAX_UNKNOWN_PFM_FETCH) {
+        autoProblems.push(
+          `Only the first ${MAX_UNKNOWN_PFM_FETCH} of ${needed.length} unknown payload types were fetched from GitHub.`,
+        );
+        needed = needed.slice(0, MAX_UNKNOWN_PFM_FETCH);
+      }
       const unreachable = [];
       if (needed.length) {
+        const statusFor = (done, total) =>
+          total === 1
+            ? `Resolving schema for ${needed[0]}…`
+            : `Resolving schemas from GitHub… ${done}/${total}`;
+        setImportStatus(statusFor(0, needed.length));
         try {
           const { files, unreachable: unreached } =
-            await fetchPfmFilesForDomains(needed);
+            await fetchPfmFilesForDomains(needed, {
+              onProgress: (done, total) =>
+                setImportStatus(statusFor(done, total)),
+            });
           unreachable.push(...unreached);
           // Only domains the repo answered for count as attempted —
           // network failures retry on the next import.
           for (const d of needed)
             if (!unreached.includes(d)) attemptedDomains.current.add(d);
           if (files.length) {
+            setImportStatus(
+              files.length === 1
+                ? "Registering schema…"
+                : `Registering schemas… (${files.length})`,
+            );
             const reg = await registerPfmFiles(files);
-            autoProblems = reg.problems;
+            autoProblems = [...autoProblems, ...reg.problems];
             if (reg.importedIds.length) {
               custom = customSchemasRef.current;
               r = parseMobileconfig(text, {
@@ -205,14 +281,22 @@ export function MDMMode({ schemasData }) {
               "PayloadVersion",
             ])
               delete clean[k];
+            const payloadType = schema.payload?.payloadtype || domain;
+            const payloadUUID = newUpperUUID();
             payloads.push({
               id: crypto.randomUUID(),
               profileId: domain,
-              payloadType: schema.payload?.payloadtype || domain,
+              payloadType,
               values: {
                 ...buildDefaultValues(schema.payloadkeys),
                 ...clean,
               },
+              payloadUUID,
+              payloadIdentifier: makePayloadIdentifier(
+                r.meta.identifier,
+                payloadType,
+                payloadUUID,
+              ),
             });
             delete content[domain];
             unwrapped.push(domain);
@@ -245,6 +329,8 @@ export function MDMMode({ schemasData }) {
     } catch (e) {
       setWarnings([`Import failed: ${e.message}`]);
       setImportNotice("");
+    } finally {
+      setImportStatus("");
     }
   };
 
@@ -342,29 +428,56 @@ export function MDMMode({ schemasData }) {
   };
 
   const handleImportPfmFiles = async (files, opts) => {
-    const { mergedProfiles, importedIds, problems } =
-      await registerPfmFiles(files, opts);
-    let notice = "";
-    if (importedIds.length) {
-      setTouched(true);
-      if (importedIds.length <= 5) {
-        setPayloads(ps => [
-          ...ps,
-          ...importedIds.map(id => ({
-            id: crypto.randomUUID(),
-            profileId: id,
-            payloadType: mergedProfiles[id]?.payload?.payloadtype || id,
-            values: buildDefaultValues(mergedProfiles[id]?.payloadkeys),
-          })),
-        ]);
-        notice = `Imported PFM manifest(s) — added payload(s): ${importedIds.join(", ")}.`;
-      } else {
-        notice = `Imported ${importedIds.length} PFM manifest(s) — payload type(s) registered; add them with “Add Payload”.`;
+    const n = files?.length || 0;
+    setPfmStatus(
+      n <= 1 ? "Registering schema…" : `Registering schemas… (${n})`,
+    );
+    try {
+      const { mergedProfiles, importedIds, problems } =
+        await registerPfmFiles(files, opts);
+      let notice = "";
+      if (importedIds.length) {
+        setTouched(true);
+        if (importedIds.length <= 5) {
+          setPayloads(ps => {
+            const taken = takenIdentifiers(ps);
+            const toAdd = importedIds.slice(
+              0,
+              Math.max(0, MAX_PAYLOADS - ps.length),
+            );
+            return [
+              ...ps,
+              ...toAdd.map(id => {
+                const payloadType =
+                  mergedProfiles[id]?.payload?.payloadtype || id;
+                const payloadUUID = newUpperUUID();
+                return assignPayloadIdentity(
+                  {
+                    id: crypto.randomUUID(),
+                    profileId: id,
+                    payloadType,
+                    values: buildDefaultValues(
+                      mergedProfiles[id]?.payloadkeys,
+                    ),
+                    payloadUUID,
+                  },
+                  meta.identifier,
+                  taken,
+                );
+              }),
+            ];
+          });
+          notice = `Imported PFM manifest(s) — added payload(s): ${importedIds.join(", ")}.`;
+        } else {
+          notice = `Imported ${importedIds.length} PFM manifest(s) — payload type(s) registered; add them with “Add Payload”.`;
+        }
       }
+      setWarnings(problems);
+      setImportNotice(notice);
+      return importedIds.length;
+    } finally {
+      setPfmStatus("");
     }
-    setWarnings(problems);
-    setImportNotice(notice);
-    return importedIds.length;
   };
 
   // Default PFM import: download iMazing's default manifest set from
@@ -376,7 +489,6 @@ export function MDMMode({ schemasData }) {
         onProgress: (done, total) =>
           setPfmStatus(`Loading PFMs from GitHub… ${done}/${total}`),
       });
-      setPfmStatus("");
       const imported = await handleImportPfmFiles(files, {
         confirmBuiltinOverrides: false,
       });
@@ -411,11 +523,19 @@ export function MDMMode({ schemasData }) {
     e.preventDefault();
     dragCounter.current = 0;
     setDragActive(false);
+    if (importBusy) return;
     const files = [...(e.dataTransfer?.files || [])];
     if (!files.length) return;
     const pfmFiles = [];
     let mobileconfigText = null;
+    const sizeProblems = [];
     for (const file of files) {
+      try {
+        assertFileSize(file);
+      } catch (err) {
+        sizeProblems.push(`${file.name}: ${err.message}`);
+        continue;
+      }
       const text = await file.text().catch(() => null);
       if (text == null) continue;
       const name = file.name.toLowerCase();
@@ -434,22 +554,43 @@ export function MDMMode({ schemasData }) {
         mobileconfigText = text;
       }
     }
-    if (mobileconfigText != null) handleImport(mobileconfigText);
+    if (mobileconfigText != null) await handleImport(mobileconfigText);
     if (pfmFiles.length) await handleImportPfmFiles(pfmFiles);
+    if (sizeProblems.length && mobileconfigText == null && !pfmFiles.length) {
+      setWarnings(sizeProblems);
+      setImportNotice("");
+    }
   };
 
   const addPayload = id => {
+    if (payloads.length >= MAX_PAYLOADS) {
+      setWarnings([
+        `Payload limit reached (${MAX_PAYLOADS}). Remove a payload before adding another.`,
+      ]);
+      return;
+    }
     const schema = mergedSchemasData.profiles[id];
+    const payloadType = schema?.payload?.payloadtype || id;
     setTouched(true);
-    setPayloads(ps => [
-      ...ps,
-      {
-        id: crypto.randomUUID(),
-        profileId: id,
-        payloadType: schema?.payload?.payloadtype || id,
-        values: buildDefaultValues(schema?.payloadkeys),
-      },
-    ]);
+    setPayloads(ps => {
+      if (ps.length >= MAX_PAYLOADS) return ps;
+      const taken = takenIdentifiers(ps);
+      const payloadUUID = newUpperUUID();
+      return [
+        ...ps,
+        assignPayloadIdentity(
+          {
+            id: crypto.randomUUID(),
+            profileId: id,
+            payloadType,
+            values: buildDefaultValues(schema?.payloadkeys),
+            payloadUUID,
+          },
+          meta.identifier,
+          taken,
+        ),
+      ];
+    });
   };
   const updatePayload = (id, values) => {
     setTouched(true);
@@ -469,8 +610,29 @@ export function MDMMode({ schemasData }) {
     if (isValid && showErrors) setShowErrors(false);
   }, [isValid, showErrors]);
 
+  useEffect(() => {
+    setMeta(m => (identityString(m.uuid) ? m : { ...m, uuid: newUpperUUID() }));
+    setPayloads(ps => {
+      const taken = new Set();
+      let changed = false;
+      const next = ps.map(p => {
+        const assigned = assignPayloadIdentity(p, meta.identifier, taken);
+        if (assigned !== p) changed = true;
+        return assigned;
+      });
+      return changed ? next : ps;
+    });
+  }, [payloads, meta.identifier, meta.uuid]);
+
+  const identitiesReady =
+    !!identityString(meta.uuid) &&
+    payloads.every(
+      p =>
+        identityString(p.payloadUUID) && identityString(p.payloadIdentifier),
+    );
+
   const plistOutput = useMemo(() => {
-    if (!isValid) return null;
+    if (!isValid || !identitiesReady) return null;
     return generateMobileconfig(
       mergedSchemasData,
       meta,
@@ -478,9 +640,11 @@ export function MDMMode({ schemasData }) {
         profileId: p.profileId,
         payloadType: p.payloadType,
         values: p.values,
+        payloadUUID: p.payloadUUID,
+        payloadIdentifier: p.payloadIdentifier,
       })),
     );
-  }, [isValid, mergedSchemasData, meta, payloads]);
+  }, [isValid, identitiesReady, mergedSchemasData, meta, payloads]);
 
   const filename = `${(meta.identifier || "profile").replace(/[^a-zA-Z0-9.-]/g, "_")}.mobileconfig`;
   const totalErrors =
@@ -493,6 +657,8 @@ export function MDMMode({ schemasData }) {
       setShowErrors(true);
       return;
     }
+    // identitiesReady gates plistOutput; never Blob([null]) → file "null".
+    if (!plistOutput) return;
     const blob = new Blob([plistOutput], {
       type: "application/x-apple-aspen-config",
     });
@@ -526,13 +692,15 @@ export function MDMMode({ schemasData }) {
               accept={MDM_ACCEPT}
               label="Import .mobileconfig"
               tip="Open an existing unsigned XML .mobileconfig — e.g. from iMazing — and edit its payloads. Signed profiles must be unwrapped first."
+              disabled={importBusy}
+              busyLabel={importStatus || undefined}
             />
             <button
               className="import-btn"
               onClick={handleImportDefaultPfms}
-              disabled={!!pfmStatus}
+              disabled={importBusy}
               style={
-                pfmStatus ? { opacity: 0.65, cursor: "wait" } : undefined
+                importBusy ? { opacity: 0.65, cursor: "wait" } : undefined
               }
               data-tip={`Load the default iMazing Profile Editor manifests from github.com/${DEFAULT_PFM_SOURCE.repo} (pinned ${DEFAULT_PFM_SOURCE.branch.slice(0, 12)}…)`}
             >
@@ -544,6 +712,7 @@ export function MDMMode({ schemasData }) {
               label="PFM from File(s)…"
               tip="Import custom or override PFM manifest(s) (e.g. from ~/Documents/imazing-manifests)"
               multiple
+              disabled={importBusy}
             />
           </div>
           <div className="mode-toolbar-right">
@@ -582,10 +751,14 @@ export function MDMMode({ schemasData }) {
           onDragLeave={onDragLeave}
           onDrop={onDrop}
         >
-          {dragActive && (
-            <div className="import-drop-overlay">
+          {(dragActive || importStatus || pfmStatus) && (
+            <div
+              className={`import-drop-overlay${importStatus || pfmStatus ? " import-busy-overlay" : ""}`}
+            >
               <div className="import-drop-message">
-                Drop .mobileconfig or PFM manifest(s) to import
+                {importStatus ||
+                  pfmStatus ||
+                  "Drop .mobileconfig or PFM manifest(s) to import"}
               </div>
             </div>
           )}

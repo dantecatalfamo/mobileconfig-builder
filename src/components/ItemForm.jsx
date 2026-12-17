@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { FieldLabel } from "./FieldLabel";
-import { AnyEntries, FieldInput, keyIsSet, unsetKeyValue } from "./FormFields";
+import { AnyEntries, FieldInput, keyCanUnset, keyIsSet, unsetKeyValue } from "./FormFields";
 import { anyEntryKeys, anyRuleMet, keyExcluded } from "../lib/validation";
 import { OsSupportTable } from "./OsSupportTable";
 
@@ -28,6 +28,10 @@ export function ItemForm({
     ...namedKeys.map(k => k.key),
     "PayloadDisplayName",
     "PayloadDescription",
+    "PayloadUUID",
+    "PayloadIdentifier",
+    "PayloadType",
+    "PayloadVersion",
   ];
   const handleChange = useCallback(
     (key, val) => onChange({ ...values, [key]: val }),
@@ -109,8 +113,7 @@ export function ItemForm({
           defaultVal={keyDef.default}
           documentationUrl={keyDef.documentationUrl}
           onUnset={
-            keyDef.presence !== "required" &&
-            keyIsSet(keyDef, values[keyDef.key])
+            keyCanUnset(keyDef, values[keyDef.key])
               ? () => handleUnset(keyDef)
               : undefined
           }
@@ -121,6 +124,7 @@ export function ItemForm({
           onChange={v => handleChange(keyDef.key, v)}
           showErrors={showErrors}
           payloadSupportedOS={payloadSupportedOS}
+          domain={domain}
         />
       </div>
     );
@@ -310,6 +314,7 @@ export function ItemForm({
                     onChange={onChange}
                     showErrors={showErrors}
                     payloadSupportedOS={payloadSupportedOS}
+                    domain={domain}
                     missing={
                       showErrors &&
                       anyDef.presence === "required" &&

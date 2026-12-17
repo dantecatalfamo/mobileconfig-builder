@@ -1,11 +1,11 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { generateDeclarationJSON } from "../lib/serialize";
-import { parseDeclarationJSON } from "../lib/parse";
-import { validateDeclarative } from "../lib/validation";
+import { parseDeclarationJSON, assertFileSize } from "../lib/parse";
+import { anyRuleMet, keyExcluded, validateDeclarative } from "../lib/validation";
 import { recordMilestone } from "../lib/milestones";
 import { buildDefaultValues } from "../lib/schema";
 import { FieldLabel, LabelWithHelp } from "./FieldLabel";
-import { FieldInput } from "./FormFields";
+import { FieldInput, keyCanUnset, unsetKeyValue } from "./FormFields";
 import { ItemPicker } from "./ItemPicker";
 import { PreviewPanel } from "./PreviewPanel";
 import { OsSupportTable } from "./OsSupportTable";
@@ -21,22 +21,32 @@ export function DeclarativeMode({ schemasData }) {
   const [touched, setTouched] = useState(false);
   const [collapsedIds, setCollapsedIds] = useState(new Set());
   const [warnings, setWarnings] = useState([]);
+  const [importStatus, setImportStatus] = useState("");
   const [dragActive, setDragActive] = useState(false);
   const dragCounter = useRef(0);
+  const importBusy = !!importStatus;
 
-  const handleImport = text => {
-    if (
-      declarations.length > 0 &&
-      !confirm("Replace the current declarations with the imported ones?")
-    )
+  const handleImport = async text => {
+    if (text instanceof Error) {
+      setWarnings([`Import failed: ${text.message}`]);
       return;
+    }
+    setImportStatus("Importing declarations…");
     try {
+      await new Promise(r => setTimeout(r, 0));
+      if (
+        declarations.length > 0 &&
+        !confirm("Replace the current declarations with the imported ones?")
+      )
+        return;
       const r = parseDeclarationJSON(text, schemasData);
       setDeclarations(r.declarations);
       setWarnings(r.warnings);
       setTouched(true);
     } catch (e) {
       setWarnings([`Import failed: ${e.message}`]);
+    } finally {
+      setImportStatus("");
     }
   };
 
@@ -61,10 +71,16 @@ export function DeclarativeMode({ schemasData }) {
     e.preventDefault();
     dragCounter.current = 0;
     setDragActive(false);
+    if (importBusy) return;
     const file = e.dataTransfer?.files?.[0];
     if (!file) return;
-    const text = await file.text();
-    handleImport(text);
+    try {
+      assertFileSize(file);
+      const text = await file.text();
+      await handleImport(text);
+    } catch (err) {
+      await handleImport(err);
+    }
   };
 
   const toggleCollapsed = id =>
@@ -125,6 +141,7 @@ export function DeclarativeMode({ schemasData }) {
       setShowErrors(true);
       return;
     }
+    if (!jsonOutput) return;
     const blob = new Blob([jsonOutput], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -149,6 +166,8 @@ export function DeclarativeMode({ schemasData }) {
               accept={DDM_ACCEPT}
               label="Import JSON"
               tip="Open an existing declarations JSON file and edit its declarations here."
+              disabled={importBusy}
+              busyLabel={importStatus || undefined}
             />
             <span className="decl-note">
               Declarative Device Management · outputs JSON
@@ -193,10 +212,12 @@ export function DeclarativeMode({ schemasData }) {
           onDragLeave={onDragLeave}
           onDrop={onDrop}
         >
-          {dragActive && (
-            <div className="import-drop-overlay">
+          {(dragActive || importStatus) && (
+            <div
+              className={`import-drop-overlay${importStatus ? " import-busy-overlay" : ""}`}
+            >
               <div className="import-drop-message">
-                Drop declarations JSON to import
+                {importStatus || "Drop declarations JSON to import"}
               </div>
             </div>
           )}
@@ -361,24 +382,53 @@ export function DeclarativeMode({ schemasData }) {
                       {/* Payload-specific keys */}
                       <div className="fields">
                         {(schema?.payloadkeys || []).map(keyDef => {
+                          const excluded = keyExcluded(
+                            keyDef,
+                            d.values,
+                            d.declarationId,
+                          );
+                          const required =
+                            !excluded &&
+                            (keyDef.presence === "required" ||
+                              anyRuleMet(
+                                keyDef.conditionals,
+                                d.values,
+                                d.declarationId,
+                              ));
                           const isMissing =
                             showErrors &&
                             errs.includes(keyDef.title || keyDef.key);
                           return (
                             <div
                               key={keyDef.key}
-                              className={`field ${keyDef.presence === "required" ? "required-field" : ""} ${isMissing ? "field-missing" : ""}`}
+                              className={`field ${required ? "required-field" : ""} ${isMissing ? "field-missing" : ""} ${excluded ? "field-excluded" : ""}`}
+                              data-tip={
+                                excluded
+                                  ? "Excluded from the exported declaration while its manifest condition is met. Change the related key to include it again."
+                                  : undefined
+                              }
                             >
                               <FieldLabel
                                 title={keyDef.title}
                                 keyName={keyDef.key}
                                 description={keyDef.content}
-                                required={keyDef.presence === "required"}
+                                required={required}
                                 supportedOS={keyDef.supportedOS}
                                 payloadSupportedOS={
                                   schema?.payload?.supportedOS
                                 }
                                 defaultVal={keyDef.default}
+                                onUnset={
+                                  keyCanUnset(keyDef, d.values[keyDef.key])
+                                    ? () =>
+                                        updateDeclaration(d.id, {
+                                          values: unsetKeyValue(
+                                            d.values,
+                                            keyDef,
+                                          ),
+                                        })
+                                    : undefined
+                                }
                               />
                               <FieldInput
                                 keyDef={keyDef}
@@ -392,6 +442,7 @@ export function DeclarativeMode({ schemasData }) {
                                 payloadSupportedOS={
                                   schema?.payload?.supportedOS
                                 }
+                                domain={d.declarationId}
                               />
                             </div>
                           );

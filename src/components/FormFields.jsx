@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { isEmpty, anyEntryKeys } from "../lib/validation";
+import {
+  isEmpty,
+  anyEntryKeys,
+  anyRuleMet,
+  keyExcluded,
+  safeFormatPattern,
+} from "../lib/validation";
+import { hasOwn, isSafePlistKey } from "../lib/parse";
 import { FieldLabel } from "./FieldLabel";
 import { isTyped } from "../lib/plistValue";
 import { isSecretKeyName } from "../lib/secrets";
@@ -52,6 +59,8 @@ function SecretTextInput({
           value={value ?? ""}
           onChange={e => onChange(e.target.value)}
           rows={rows || 3}
+          autoComplete="off"
+          spellCheck={false}
           className={revealed ? undefined : "secret-masked"}
           style={revealed ? undefined : { WebkitTextSecurity: "disc" }}
         />
@@ -98,6 +107,18 @@ export function keyIsSet(keyDef, value) {
   return true;
 }
 
+/** Show Unset for set values, and for empty optional dicts ({}) so + Add can return. */
+export function keyCanUnset(keyDef, value) {
+  if (keyDef?.presence === "required") return false;
+  if (keyIsSet(keyDef, value)) return true;
+  return (
+    keyDef?.type === "<dictionary>" &&
+    value != null &&
+    typeof value === "object" &&
+    !Array.isArray(value)
+  );
+}
+
 // Reset a key to its schema default — or remove it entirely when it has no
 // default — so the exported profile carries no key at all.
 export function unsetKeyValue(values, keyDef) {
@@ -113,6 +134,7 @@ export function ArrayField({
   onChange,
   showErrors,
   payloadSupportedOS,
+  domain,
 }) {
   if (keyDef.subkeys === null) {
     return (
@@ -146,6 +168,7 @@ export function ArrayField({
                 onChange={v => update(i, v)}
                 showErrors={showErrors}
                 payloadSupportedOS={payloadSupportedOS}
+                domain={domain}
               />
             </div>
           ) : itemIsArr ? (
@@ -157,6 +180,7 @@ export function ArrayField({
                   onChange={v => update(i, v)}
                   showErrors={showErrors}
                   payloadSupportedOS={payloadSupportedOS}
+                  domain={domain}
                 />
               ) : (
                 <span className="dict-empty">
@@ -196,6 +220,7 @@ export function DictField({
   onChange,
   showErrors,
   payloadSupportedOS,
+  domain,
 }) {
   const subkeys = keyDef.subkeys || [];
   const anyDef = subkeys.find(sk => sk.key === "ANY");
@@ -209,23 +234,27 @@ export function DictField({
   return (
     <div className="dict-field">
       {named.map(sk => {
-        const isMissing =
-          showErrors && sk.presence === "required" && isEmpty(value[sk.key]);
+        const excluded = keyExcluded(sk, value, domain);
+        const required =
+          !excluded &&
+          (sk.presence === "required" ||
+            anyRuleMet(sk.conditionals, value, domain));
+        const isMissing = showErrors && required && isEmpty(value[sk.key]);
         return (
           <div
             key={sk.key}
-            className={`sub-field ${isMissing ? "field-missing" : ""}`}
+            className={`sub-field ${required ? "required-field" : ""} ${isMissing ? "field-missing" : ""} ${excluded ? "field-excluded" : ""}`}
           >
             <FieldLabel
               title={sk.title}
               keyName={sk.key}
               description={sk.content}
-              required={sk.presence === "required"}
+              required={required}
               supportedOS={sk.supportedOS}
               payloadSupportedOS={payloadSupportedOS}
               defaultVal={sk.default}
               onUnset={
-                sk.presence !== "required" && keyIsSet(sk, value[sk.key])
+                keyCanUnset(sk, value[sk.key])
                   ? () => onChange(unsetKeyValue(value, sk))
                   : undefined
               }
@@ -236,6 +265,7 @@ export function DictField({
               onChange={v => onChange({ ...value, [sk.key]: v })}
               showErrors={showErrors}
               payloadSupportedOS={payloadSupportedOS}
+              domain={domain}
             />
           </div>
         );
@@ -248,6 +278,7 @@ export function DictField({
           onChange={onChange}
           showErrors={showErrors}
           payloadSupportedOS={payloadSupportedOS}
+          domain={domain}
           missing={
             showErrors &&
             anyDef.presence === "required" &&
@@ -275,12 +306,14 @@ export function AnyEntries({
   onChange,
   showErrors,
   payloadSupportedOS,
+  domain,
   missing,
 }) {
   const entries = anyEntryKeys([], value, knownKeys);
   const noun = anyDef.title || "entry";
   const rename = (from, to) => {
-    if (to === from || to in value || knownKeys.includes(to)) return;
+    if (to === from || !isSafePlistKey(to)) return;
+    if (hasOwn(value, to) || knownKeys.includes(to)) return;
     onChange(
       Object.fromEntries(
         Object.entries(value).map(([k, v]) => [k === from ? to : k, v]),
@@ -294,7 +327,7 @@ export function AnyEntries({
   };
   const add = () => {
     let name = "key";
-    for (let i = 2; name in value || knownKeys.includes(name); i++)
+    for (let i = 2; hasOwn(value, name) || knownKeys.includes(name); i++)
       name = `key${i}`;
     onChange({ ...value, [name]: emptyValueFor(anyDef.type) });
   };
@@ -325,6 +358,7 @@ export function AnyEntries({
             onChange={v => onChange({ ...value, [k]: v })}
             showErrors={showErrors}
             payloadSupportedOS={payloadSupportedOS}
+            domain={domain}
           />
         </div>
       ))}
@@ -356,6 +390,7 @@ export function FieldInput({
   onChange,
   showErrors,
   payloadSupportedOS,
+  domain,
 }) {
   const inputType = getInputType(keyDef);
   const type = keyDef.type || "<string>";
@@ -401,6 +436,7 @@ export function FieldInput({
         onChange={onChange}
         showErrors={showErrors}
         payloadSupportedOS={payloadSupportedOS}
+        domain={domain}
       />
     );
   if (inputType === "dict") {
@@ -418,6 +454,7 @@ export function FieldInput({
           onChange={onChange}
           showErrors={showErrors}
           payloadSupportedOS={payloadSupportedOS}
+          domain={domain}
         />
         {keyDef.presence !== "required" && (
           <button
@@ -453,7 +490,7 @@ export function FieldInput({
         inputType="text"
         min={keyDef.range?.min}
         max={keyDef.range?.max}
-        pattern={keyDef.format}
+        pattern={safeFormatPattern(keyDef.format) || undefined}
       />
     );
   return (
@@ -467,7 +504,7 @@ export function FieldInput({
       }
       min={keyDef.range?.min}
       max={keyDef.range?.max}
-      pattern={keyDef.format}
+      pattern={safeFormatPattern(keyDef.format) || undefined}
     />
   );
 }

@@ -1,5 +1,6 @@
 import { isTyped } from "./plistValue";
 import { keyExcluded } from "./validation";
+import { hasOwn, identityString } from "./parse";
 
 function escapeXml(s) {
   // Strip XML 1.0 illegal control chars (keep tab/LF/CR), then escape markup.
@@ -65,11 +66,12 @@ function resolveType(value, keyDef) {
 
 // Schema for a dict entry: the named sub-key, else the wildcard ANY sub-key.
 function schemaLookup(subkeyDefs = []) {
-  const byKey = Object.fromEntries(
-    (subkeyDefs || []).filter(s => s.key).map(s => [s.key, s]),
-  );
+  const byKey = Object.create(null);
+  for (const s of subkeyDefs || []) {
+    if (s.key) byKey[s.key] = s;
+  }
   const anyDef = byKey.ANY;
-  return key => (key !== "ANY" && byKey[key]) || anyDef;
+  return key => (key !== "ANY" && hasOwn(byKey, key) && byKey[key]) || anyDef;
 }
 
 function valueToPlistLines(value, type, depth, subkeys = [], domain) {
@@ -154,7 +156,9 @@ function entryLines(obj, subkeyDefs, depth, skipKeys = [], domain) {
 }
 
 export function generateMobileconfig(schemasData, profileMeta, payloadForms) {
-  const profileUUID = crypto.randomUUID().toUpperCase();
+  // Identities come from React state (assigned at add / import / first persist).
+  // Do not mint new UUIDs here — that churned PayloadUUID on every edit.
+  const profileUUID = identityString(profileMeta.uuid);
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
@@ -164,7 +168,8 @@ export function generateMobileconfig(schemasData, profileMeta, payloadForms) {
     "\t<array>",
   ];
   for (const form of payloadForms) {
-    const payloadUUID = crypto.randomUUID().toUpperCase();
+    const payloadUUID = identityString(form.payloadUUID);
+    const payloadIdentifier = identityString(form.payloadIdentifier);
     lines.push("\t\t<dict>");
     lines.push(
       "\t\t\t<key>PayloadType</key>",
@@ -173,11 +178,11 @@ export function generateMobileconfig(schemasData, profileMeta, payloadForms) {
     lines.push("\t\t\t<key>PayloadVersion</key>", "\t\t\t<integer>1</integer>");
     lines.push(
       "\t\t\t<key>PayloadUUID</key>",
-      `\t\t\t<string>${payloadUUID}</string>`,
+      `\t\t\t<string>${escapeXml(payloadUUID)}</string>`,
     );
     lines.push(
       "\t\t\t<key>PayloadIdentifier</key>",
-      `\t\t\t<string>${escapeXml(profileMeta.identifier)}.${escapeXml(form.payloadType)}</string>`,
+      `\t\t\t<string>${escapeXml(payloadIdentifier)}</string>`,
     );
     lines.push(
       ...entryLines(
@@ -220,7 +225,10 @@ export function generateMobileconfig(schemasData, profileMeta, payloadForms) {
     `\t<string>${escapeXml(profileMeta.scope)}</string>`,
   );
   lines.push("\t<key>PayloadType</key>", "\t<string>Configuration</string>");
-  lines.push("\t<key>PayloadUUID</key>", `\t<string>${profileUUID}</string>`);
+  lines.push(
+    "\t<key>PayloadUUID</key>",
+    `\t<string>${escapeXml(profileUUID)}</string>`,
+  );
   lines.push("\t<key>PayloadVersion</key>", "\t<integer>1</integer>");
   lines.push("</dict>", "</plist>");
   return lines.join("\n");

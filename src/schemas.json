@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generatedAt": "2026-09-25T14:50:37.519Z",
+    "generatedAt": "2026-12-17T18:55:21.625Z",
     "profileCount": 123,
-    "declarationCount": 63,
+    "declarationCount": 65,
     "source": "https://github.com/apple/device-management",
-    "appleOSVersion": "27.0"
+    "appleOSVersion": "27.3"
   },
   "_appleLicense": "Copyright © 2022-2026 Apple Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a\ncopy of this software and associated documentation files (the\n\"Software\"), to deal in the Software without restriction, including\nwithout limitation the rights to use, copy, modify, merge, publish,\ndistribute, sublicense, and/or sell copies of the Software, and to\npermit persons to whom the Software is furnished to do so, subject to\nthe following conditions:\n\nThe above copyright notice and this permission notice shall be included\nin all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS\nOR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\nIN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,\nTORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE\nSOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
   "commonPayloadKeys": [
@@ -3544,448 +3544,6 @@
           "content": "A dictionary whose keys are limited to the privacy policy control services.  In the case of conflicting specifications, the most restrictive setting (deny) is used.",
           "subkeys": [
             {
-              "key": "AddressBook",
-              "type": "<array>",
-              "presence": "optional",
-              "content": "Specifies the policies for contact information managed by the Contacts.app.",
-              "subkeytype": "Identity",
-              "subkeys": [
-                {
-                  "key": "IdentityDict",
-                  "type": "<dictionary>",
-                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
-                  "subkeys": [
-                    {
-                      "key": "Identifier",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
-                    },
-                    {
-                      "key": "IdentifierType",
-                      "type": "<string>",
-                      "presence": "required",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
-                    },
-                    {
-                      "key": "CodeRequirement",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "Obtain this value by running `codesign -display -r -`."
-                    },
-                    {
-                      "key": "StaticCode",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "default": false,
-                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
-                    },
-                    {
-                      "key": "Allowed",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Authorization",
-                      "supportedOS": {
-                        "macOS": {
-                          "introduced": "11.0"
-                        }
-                      },
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "Allow",
-                        "Deny"
-                      ],
-                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Comment",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "Not used."
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "key": "Calendar",
-              "type": "<array>",
-              "presence": "optional",
-              "content": "Specifies the policies for calendar information managed by the Calendar.app.",
-              "subkeytype": "Identity",
-              "subkeys": [
-                {
-                  "key": "IdentityDict",
-                  "type": "<dictionary>",
-                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
-                  "subkeys": [
-                    {
-                      "key": "Identifier",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
-                    },
-                    {
-                      "key": "IdentifierType",
-                      "type": "<string>",
-                      "presence": "required",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
-                    },
-                    {
-                      "key": "CodeRequirement",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "Obtain this value by running `codesign -display -r -`."
-                    },
-                    {
-                      "key": "StaticCode",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "default": false,
-                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
-                    },
-                    {
-                      "key": "Allowed",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Authorization",
-                      "supportedOS": {
-                        "macOS": {
-                          "introduced": "11.0"
-                        }
-                      },
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "Allow",
-                        "Deny"
-                      ],
-                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Comment",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "Not used."
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "key": "Reminders",
-              "type": "<array>",
-              "presence": "optional",
-              "content": "Specifies the policies for reminders information managed by the Reminders app.",
-              "subkeytype": "Identity",
-              "subkeys": [
-                {
-                  "key": "IdentityDict",
-                  "type": "<dictionary>",
-                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
-                  "subkeys": [
-                    {
-                      "key": "Identifier",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
-                    },
-                    {
-                      "key": "IdentifierType",
-                      "type": "<string>",
-                      "presence": "required",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
-                    },
-                    {
-                      "key": "CodeRequirement",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "Obtain this value by running `codesign -display -r -`."
-                    },
-                    {
-                      "key": "StaticCode",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "default": false,
-                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
-                    },
-                    {
-                      "key": "Allowed",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Authorization",
-                      "supportedOS": {
-                        "macOS": {
-                          "introduced": "11.0"
-                        }
-                      },
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "Allow",
-                        "Deny"
-                      ],
-                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Comment",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "Not used."
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "key": "Photos",
-              "type": "<array>",
-              "presence": "optional",
-              "content": "The pictures managed by the Photos app in `~/Pictures/.photoslibrary`.",
-              "subkeytype": "Identity",
-              "subkeys": [
-                {
-                  "key": "IdentityDict",
-                  "type": "<dictionary>",
-                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
-                  "subkeys": [
-                    {
-                      "key": "Identifier",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
-                    },
-                    {
-                      "key": "IdentifierType",
-                      "type": "<string>",
-                      "presence": "required",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
-                    },
-                    {
-                      "key": "CodeRequirement",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "Obtain this value by running `codesign -display -r -`."
-                    },
-                    {
-                      "key": "StaticCode",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "default": false,
-                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
-                    },
-                    {
-                      "key": "Allowed",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Authorization",
-                      "supportedOS": {
-                        "macOS": {
-                          "introduced": "11.0"
-                        }
-                      },
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "Allow",
-                        "Deny"
-                      ],
-                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Comment",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "Not used."
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "key": "Camera",
-              "supportedOS": {
-                "macOS": {
-                  "deprecated": "27.0"
-                }
-              },
-              "type": "<array>",
-              "presence": "optional",
-              "content": "A system camera. A profile can't grant access to the camera; it can only deny it.",
-              "subkeytype": "Identity",
-              "subkeys": [
-                {
-                  "key": "IdentityDict",
-                  "type": "<dictionary>",
-                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
-                  "subkeys": [
-                    {
-                      "key": "Identifier",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
-                    },
-                    {
-                      "key": "IdentifierType",
-                      "type": "<string>",
-                      "presence": "required",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
-                    },
-                    {
-                      "key": "CodeRequirement",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "Obtain this value by running `codesign -display -r -`."
-                    },
-                    {
-                      "key": "StaticCode",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "default": false,
-                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
-                    },
-                    {
-                      "key": "Allowed",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Authorization",
-                      "supportedOS": {
-                        "macOS": {
-                          "introduced": "11.0"
-                        }
-                      },
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "Allow",
-                        "Deny"
-                      ],
-                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Comment",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "Not used."
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "key": "Microphone",
-              "supportedOS": {
-                "macOS": {
-                  "deprecated": "27.0"
-                }
-              },
-              "type": "<array>",
-              "presence": "optional",
-              "content": "A system microphone. A profile can't grant access to the microphone; it can only deny it.",
-              "subkeytype": "Identity",
-              "subkeys": [
-                {
-                  "key": "IdentityDict",
-                  "type": "<dictionary>",
-                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
-                  "subkeys": [
-                    {
-                      "key": "Identifier",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
-                    },
-                    {
-                      "key": "IdentifierType",
-                      "type": "<string>",
-                      "presence": "required",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
-                    },
-                    {
-                      "key": "CodeRequirement",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "Obtain this value by running `codesign -display -r -`."
-                    },
-                    {
-                      "key": "StaticCode",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "default": false,
-                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
-                    },
-                    {
-                      "key": "Allowed",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Authorization",
-                      "supportedOS": {
-                        "macOS": {
-                          "introduced": "11.0"
-                        }
-                      },
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "Allow",
-                        "Deny"
-                      ],
-                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Comment",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "Not used."
-                    }
-                  ]
-                }
-              ]
-            },
-            {
               "key": "Accessibility",
               "supportedOS": {
                 "macOS": {
@@ -3994,7 +3552,7 @@
               },
               "type": "<array>",
               "presence": "optional",
-              "content": "Specifies the policies for the app via the Accessibility subsystem. In macOS 27.0, the device shows a non-blocking notification for each application when this setting is applied, and it allows the user to make changes to the setting in the System Settings app.\n\nDeprecated: use the `Privacy` key in the declarative management `com.apple.configuration.app.settings` configuration.",
+              "content": "Specifies the policies for the app via the Accessibility subsystem. In macOS 27.0, the device shows a non-blocking notification for each application when this setting is applied, and it allows the user to make changes to the setting in the System Settings app. In macOS 27.3, the device shows a non-blocking notification for each application when this setting is applied, and it prevents the user from making changes to the setting in the System Settings app.\n\nDeprecated: use the `Privacy` key in the declarative management `com.apple.configuration.app.settings` configuration.",
               "subkeytype": "Identity",
               "subkeys": [
                 {
@@ -4063,154 +3621,10 @@
               ]
             },
             {
-              "key": "PostEvent",
+              "key": "AddressBook",
               "type": "<array>",
               "presence": "optional",
-              "content": "Specifies the policies for the application to use CoreGraphics APIs to send CGEvents to the system event stream.",
-              "subkeytype": "Identity",
-              "subkeys": [
-                {
-                  "key": "IdentityDict",
-                  "type": "<dictionary>",
-                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
-                  "subkeys": [
-                    {
-                      "key": "Identifier",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
-                    },
-                    {
-                      "key": "IdentifierType",
-                      "type": "<string>",
-                      "presence": "required",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
-                    },
-                    {
-                      "key": "CodeRequirement",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "Obtain this value by running `codesign -display -r -`."
-                    },
-                    {
-                      "key": "StaticCode",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "default": false,
-                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
-                    },
-                    {
-                      "key": "Allowed",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Authorization",
-                      "supportedOS": {
-                        "macOS": {
-                          "introduced": "11.0"
-                        }
-                      },
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "Allow",
-                        "Deny"
-                      ],
-                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Comment",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "Not used."
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "key": "SystemPolicyAllFiles",
-              "type": "<array>",
-              "presence": "optional",
-              "content": "Allows the application access to all protected files, including system administration files.",
-              "subkeytype": "Identity",
-              "subkeys": [
-                {
-                  "key": "IdentityDict",
-                  "type": "<dictionary>",
-                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
-                  "subkeys": [
-                    {
-                      "key": "Identifier",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
-                    },
-                    {
-                      "key": "IdentifierType",
-                      "type": "<string>",
-                      "presence": "required",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
-                    },
-                    {
-                      "key": "CodeRequirement",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "Obtain this value by running `codesign -display -r -`."
-                    },
-                    {
-                      "key": "StaticCode",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "default": false,
-                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
-                    },
-                    {
-                      "key": "Allowed",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Authorization",
-                      "supportedOS": {
-                        "macOS": {
-                          "introduced": "11.0"
-                        }
-                      },
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "Allow",
-                        "Deny"
-                      ],
-                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Comment",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "Not used."
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "key": "SystemPolicySysAdminFiles",
-              "type": "<array>",
-              "presence": "optional",
-              "content": "Allows the application access to some files used in system administration.",
+              "content": "Specifies the policies for contact information managed by the Contacts.app.",
               "subkeytype": "Identity",
               "subkeys": [
                 {
@@ -4373,15 +3787,165 @@
               ]
             },
             {
-              "key": "MediaLibrary",
+              "key": "BluetoothAlways",
               "supportedOS": {
                 "macOS": {
-                  "introduced": "10.15"
+                  "introduced": "11.0",
+                  "deprecated": "27.0"
                 }
               },
               "type": "<array>",
               "presence": "optional",
-              "content": "Allows the application to access Apple Music, music and video activity, and the media library.",
+              "content": "Specifies the policies for the app to access Bluetooth devices.\n\nDeprecated: use the `Privacy` key in the declarative management `com.apple.configuration.app.settings` configuration.",
+              "subkeytype": "Identity",
+              "subkeys": [
+                {
+                  "key": "IdentityDict",
+                  "type": "<dictionary>",
+                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
+                  "subkeys": [
+                    {
+                      "key": "Identifier",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
+                    },
+                    {
+                      "key": "IdentifierType",
+                      "type": "<string>",
+                      "presence": "required",
+                      "rangelist": [
+                        "bundleID",
+                        "path"
+                      ],
+                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
+                    },
+                    {
+                      "key": "CodeRequirement",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "Obtain this value by running `codesign -display -r -`."
+                    },
+                    {
+                      "key": "StaticCode",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "default": false,
+                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
+                    },
+                    {
+                      "key": "Allowed",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Authorization",
+                      "supportedOS": {
+                        "macOS": {
+                          "introduced": "11.0"
+                        }
+                      },
+                      "type": "<string>",
+                      "presence": "optional",
+                      "rangelist": [
+                        "Allow",
+                        "Deny"
+                      ],
+                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Comment",
+                      "type": "<string>",
+                      "presence": "optional",
+                      "content": "Not used."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "Calendar",
+              "type": "<array>",
+              "presence": "optional",
+              "content": "Specifies the policies for calendar information managed by the Calendar.app.",
+              "subkeytype": "Identity",
+              "subkeys": [
+                {
+                  "key": "IdentityDict",
+                  "type": "<dictionary>",
+                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
+                  "subkeys": [
+                    {
+                      "key": "Identifier",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
+                    },
+                    {
+                      "key": "IdentifierType",
+                      "type": "<string>",
+                      "presence": "required",
+                      "rangelist": [
+                        "bundleID",
+                        "path"
+                      ],
+                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
+                    },
+                    {
+                      "key": "CodeRequirement",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "Obtain this value by running `codesign -display -r -`."
+                    },
+                    {
+                      "key": "StaticCode",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "default": false,
+                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
+                    },
+                    {
+                      "key": "Allowed",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Authorization",
+                      "supportedOS": {
+                        "macOS": {
+                          "introduced": "11.0"
+                        }
+                      },
+                      "type": "<string>",
+                      "presence": "optional",
+                      "rangelist": [
+                        "Allow",
+                        "Deny"
+                      ],
+                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Comment",
+                      "type": "<string>",
+                      "presence": "optional",
+                      "content": "Not used."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "Camera",
+              "supportedOS": {
+                "macOS": {
+                  "deprecated": "27.0"
+                }
+              },
+              "type": "<array>",
+              "presence": "optional",
+              "content": "A system camera. A profile can't grant access to the camera; it can only deny it.",
               "subkeytype": "Identity",
               "subkeys": [
                 {
@@ -4605,6 +4169,376 @@
               ]
             },
             {
+              "key": "MediaLibrary",
+              "supportedOS": {
+                "macOS": {
+                  "introduced": "10.15"
+                }
+              },
+              "type": "<array>",
+              "presence": "optional",
+              "content": "Allows the application to access Apple Music, music and video activity, and the media library.",
+              "subkeytype": "Identity",
+              "subkeys": [
+                {
+                  "key": "IdentityDict",
+                  "type": "<dictionary>",
+                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
+                  "subkeys": [
+                    {
+                      "key": "Identifier",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
+                    },
+                    {
+                      "key": "IdentifierType",
+                      "type": "<string>",
+                      "presence": "required",
+                      "rangelist": [
+                        "bundleID",
+                        "path"
+                      ],
+                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
+                    },
+                    {
+                      "key": "CodeRequirement",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "Obtain this value by running `codesign -display -r -`."
+                    },
+                    {
+                      "key": "StaticCode",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "default": false,
+                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
+                    },
+                    {
+                      "key": "Allowed",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Authorization",
+                      "supportedOS": {
+                        "macOS": {
+                          "introduced": "11.0"
+                        }
+                      },
+                      "type": "<string>",
+                      "presence": "optional",
+                      "rangelist": [
+                        "Allow",
+                        "Deny"
+                      ],
+                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Comment",
+                      "type": "<string>",
+                      "presence": "optional",
+                      "content": "Not used."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "Microphone",
+              "supportedOS": {
+                "macOS": {
+                  "deprecated": "27.0"
+                }
+              },
+              "type": "<array>",
+              "presence": "optional",
+              "content": "A system microphone. A profile can't grant access to the microphone; it can only deny it.",
+              "subkeytype": "Identity",
+              "subkeys": [
+                {
+                  "key": "IdentityDict",
+                  "type": "<dictionary>",
+                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
+                  "subkeys": [
+                    {
+                      "key": "Identifier",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
+                    },
+                    {
+                      "key": "IdentifierType",
+                      "type": "<string>",
+                      "presence": "required",
+                      "rangelist": [
+                        "bundleID",
+                        "path"
+                      ],
+                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
+                    },
+                    {
+                      "key": "CodeRequirement",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "Obtain this value by running `codesign -display -r -`."
+                    },
+                    {
+                      "key": "StaticCode",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "default": false,
+                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
+                    },
+                    {
+                      "key": "Allowed",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Authorization",
+                      "supportedOS": {
+                        "macOS": {
+                          "introduced": "11.0"
+                        }
+                      },
+                      "type": "<string>",
+                      "presence": "optional",
+                      "rangelist": [
+                        "Allow",
+                        "Deny"
+                      ],
+                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Comment",
+                      "type": "<string>",
+                      "presence": "optional",
+                      "content": "Not used."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "Photos",
+              "type": "<array>",
+              "presence": "optional",
+              "content": "The pictures managed by the Photos app in `~/Pictures/.photoslibrary`.",
+              "subkeytype": "Identity",
+              "subkeys": [
+                {
+                  "key": "IdentityDict",
+                  "type": "<dictionary>",
+                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
+                  "subkeys": [
+                    {
+                      "key": "Identifier",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
+                    },
+                    {
+                      "key": "IdentifierType",
+                      "type": "<string>",
+                      "presence": "required",
+                      "rangelist": [
+                        "bundleID",
+                        "path"
+                      ],
+                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
+                    },
+                    {
+                      "key": "CodeRequirement",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "Obtain this value by running `codesign -display -r -`."
+                    },
+                    {
+                      "key": "StaticCode",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "default": false,
+                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
+                    },
+                    {
+                      "key": "Allowed",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Authorization",
+                      "supportedOS": {
+                        "macOS": {
+                          "introduced": "11.0"
+                        }
+                      },
+                      "type": "<string>",
+                      "presence": "optional",
+                      "rangelist": [
+                        "Allow",
+                        "Deny"
+                      ],
+                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Comment",
+                      "type": "<string>",
+                      "presence": "optional",
+                      "content": "Not used."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "PostEvent",
+              "type": "<array>",
+              "presence": "optional",
+              "content": "Specifies the policies for the application to use CoreGraphics APIs to send CGEvents to the system event stream.",
+              "subkeytype": "Identity",
+              "subkeys": [
+                {
+                  "key": "IdentityDict",
+                  "type": "<dictionary>",
+                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
+                  "subkeys": [
+                    {
+                      "key": "Identifier",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
+                    },
+                    {
+                      "key": "IdentifierType",
+                      "type": "<string>",
+                      "presence": "required",
+                      "rangelist": [
+                        "bundleID",
+                        "path"
+                      ],
+                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
+                    },
+                    {
+                      "key": "CodeRequirement",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "Obtain this value by running `codesign -display -r -`."
+                    },
+                    {
+                      "key": "StaticCode",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "default": false,
+                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
+                    },
+                    {
+                      "key": "Allowed",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Authorization",
+                      "supportedOS": {
+                        "macOS": {
+                          "introduced": "11.0"
+                        }
+                      },
+                      "type": "<string>",
+                      "presence": "optional",
+                      "rangelist": [
+                        "Allow",
+                        "Deny"
+                      ],
+                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Comment",
+                      "type": "<string>",
+                      "presence": "optional",
+                      "content": "Not used."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "Reminders",
+              "type": "<array>",
+              "presence": "optional",
+              "content": "Specifies the policies for reminders information managed by the Reminders app.",
+              "subkeytype": "Identity",
+              "subkeys": [
+                {
+                  "key": "IdentityDict",
+                  "type": "<dictionary>",
+                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
+                  "subkeys": [
+                    {
+                      "key": "Identifier",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
+                    },
+                    {
+                      "key": "IdentifierType",
+                      "type": "<string>",
+                      "presence": "required",
+                      "rangelist": [
+                        "bundleID",
+                        "path"
+                      ],
+                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
+                    },
+                    {
+                      "key": "CodeRequirement",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "Obtain this value by running `codesign -display -r -`."
+                    },
+                    {
+                      "key": "StaticCode",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "default": false,
+                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
+                    },
+                    {
+                      "key": "Allowed",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Authorization",
+                      "supportedOS": {
+                        "macOS": {
+                          "introduced": "11.0"
+                        }
+                      },
+                      "type": "<string>",
+                      "presence": "optional",
+                      "rangelist": [
+                        "Allow",
+                        "Deny"
+                      ],
+                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Comment",
+                      "type": "<string>",
+                      "presence": "optional",
+                      "content": "Not used."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
               "key": "ScreenCapture",
               "supportedOS": {
                 "macOS": {
@@ -4693,6 +4627,232 @@
               "type": "<array>",
               "presence": "optional",
               "content": "Allows the application to use the system Speech Recognition facility and to send speech data to Apple.\n\nDeprecated: use the `Privacy` key in the declarative management `com.apple.configuration.app.settings` configuration.",
+              "subkeytype": "Identity",
+              "subkeys": [
+                {
+                  "key": "IdentityDict",
+                  "type": "<dictionary>",
+                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
+                  "subkeys": [
+                    {
+                      "key": "Identifier",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
+                    },
+                    {
+                      "key": "IdentifierType",
+                      "type": "<string>",
+                      "presence": "required",
+                      "rangelist": [
+                        "bundleID",
+                        "path"
+                      ],
+                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
+                    },
+                    {
+                      "key": "CodeRequirement",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "Obtain this value by running `codesign -display -r -`."
+                    },
+                    {
+                      "key": "StaticCode",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "default": false,
+                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
+                    },
+                    {
+                      "key": "Allowed",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Authorization",
+                      "supportedOS": {
+                        "macOS": {
+                          "introduced": "11.0"
+                        }
+                      },
+                      "type": "<string>",
+                      "presence": "optional",
+                      "rangelist": [
+                        "Allow",
+                        "Deny"
+                      ],
+                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Comment",
+                      "type": "<string>",
+                      "presence": "optional",
+                      "content": "Not used."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "SystemPolicyAllFiles",
+              "type": "<array>",
+              "presence": "optional",
+              "content": "Allows the application access to all protected files, including system administration files.",
+              "subkeytype": "Identity",
+              "subkeys": [
+                {
+                  "key": "IdentityDict",
+                  "type": "<dictionary>",
+                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
+                  "subkeys": [
+                    {
+                      "key": "Identifier",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
+                    },
+                    {
+                      "key": "IdentifierType",
+                      "type": "<string>",
+                      "presence": "required",
+                      "rangelist": [
+                        "bundleID",
+                        "path"
+                      ],
+                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
+                    },
+                    {
+                      "key": "CodeRequirement",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "Obtain this value by running `codesign -display -r -`."
+                    },
+                    {
+                      "key": "StaticCode",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "default": false,
+                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
+                    },
+                    {
+                      "key": "Allowed",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Authorization",
+                      "supportedOS": {
+                        "macOS": {
+                          "introduced": "11.0"
+                        }
+                      },
+                      "type": "<string>",
+                      "presence": "optional",
+                      "rangelist": [
+                        "Allow",
+                        "Deny"
+                      ],
+                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Comment",
+                      "type": "<string>",
+                      "presence": "optional",
+                      "content": "Not used."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "SystemPolicyAppBundles",
+              "supportedOS": {
+                "macOS": {
+                  "introduced": "13.0"
+                }
+              },
+              "type": "<array>",
+              "presence": "optional",
+              "content": "Allows the application to update or delete other apps.",
+              "subkeytype": "Identity",
+              "subkeys": [
+                {
+                  "key": "IdentityDict",
+                  "type": "<dictionary>",
+                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
+                  "subkeys": [
+                    {
+                      "key": "Identifier",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
+                    },
+                    {
+                      "key": "IdentifierType",
+                      "type": "<string>",
+                      "presence": "required",
+                      "rangelist": [
+                        "bundleID",
+                        "path"
+                      ],
+                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
+                    },
+                    {
+                      "key": "CodeRequirement",
+                      "type": "<string>",
+                      "presence": "required",
+                      "content": "Obtain this value by running `codesign -display -r -`."
+                    },
+                    {
+                      "key": "StaticCode",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "default": false,
+                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
+                    },
+                    {
+                      "key": "Allowed",
+                      "type": "<boolean>",
+                      "presence": "optional",
+                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Authorization",
+                      "supportedOS": {
+                        "macOS": {
+                          "introduced": "11.0"
+                        }
+                      },
+                      "type": "<string>",
+                      "presence": "optional",
+                      "rangelist": [
+                        "Allow",
+                        "Deny"
+                      ],
+                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
+                    },
+                    {
+                      "key": "Comment",
+                      "type": "<string>",
+                      "presence": "optional",
+                      "content": "Not used."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "SystemPolicyAppData",
+              "supportedOS": {
+                "macOS": {
+                  "introduced": "14.0"
+                }
+              },
+              "type": "<array>",
+              "presence": "optional",
+              "content": "Specifies the policies for the app to access the data of other apps.",
               "subkeytype": "Identity",
               "subkeys": [
                 {
@@ -5146,170 +5306,10 @@
               ]
             },
             {
-              "key": "SystemPolicyAppBundles",
-              "supportedOS": {
-                "macOS": {
-                  "introduced": "13.0"
-                }
-              },
+              "key": "SystemPolicySysAdminFiles",
               "type": "<array>",
               "presence": "optional",
-              "content": "Allows the application to update or delete other apps.",
-              "subkeytype": "Identity",
-              "subkeys": [
-                {
-                  "key": "IdentityDict",
-                  "type": "<dictionary>",
-                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
-                  "subkeys": [
-                    {
-                      "key": "Identifier",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
-                    },
-                    {
-                      "key": "IdentifierType",
-                      "type": "<string>",
-                      "presence": "required",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
-                    },
-                    {
-                      "key": "CodeRequirement",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "Obtain this value by running `codesign -display -r -`."
-                    },
-                    {
-                      "key": "StaticCode",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "default": false,
-                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
-                    },
-                    {
-                      "key": "Allowed",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Authorization",
-                      "supportedOS": {
-                        "macOS": {
-                          "introduced": "11.0"
-                        }
-                      },
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "Allow",
-                        "Deny"
-                      ],
-                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Comment",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "Not used."
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "key": "SystemPolicyAppData",
-              "supportedOS": {
-                "macOS": {
-                  "introduced": "14.0"
-                }
-              },
-              "type": "<array>",
-              "presence": "optional",
-              "content": "Specifies the policies for the app to access the data of other apps.",
-              "subkeytype": "Identity",
-              "subkeys": [
-                {
-                  "key": "IdentityDict",
-                  "type": "<dictionary>",
-                  "content": "A dictionary listing apps and the privacy policy to apply to them.",
-                  "subkeys": [
-                    {
-                      "key": "Identifier",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "The bundle ID or installation path of the binary.\n\n> Note:\n> This value is case-sensitive."
-                    },
-                    {
-                      "key": "IdentifierType",
-                      "type": "<string>",
-                      "presence": "required",
-                      "rangelist": [
-                        "bundleID",
-                        "path"
-                      ],
-                      "content": "The type of identifier value. Application bundles must be identified by bundle ID. Nonbundled binaries must be identified by installation path. Helper tools embedded within an application bundle automatically inherit the permissions of their enclosing app bundle."
-                    },
-                    {
-                      "key": "CodeRequirement",
-                      "type": "<string>",
-                      "presence": "required",
-                      "content": "Obtain this value by running `codesign -display -r -`."
-                    },
-                    {
-                      "key": "StaticCode",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "default": false,
-                      "content": "If `true`, statically validate the code requirement. Used only if the process invalidates its dynamic code signature."
-                    },
-                    {
-                      "key": "Allowed",
-                      "type": "<boolean>",
-                      "presence": "optional",
-                      "content": "If `true`, access is granted; otherwise, the process doesn't have access. The user isn't prompted and can't change this value.\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Authorization",
-                      "supportedOS": {
-                        "macOS": {
-                          "introduced": "11.0"
-                        }
-                      },
-                      "type": "<string>",
-                      "presence": "optional",
-                      "rangelist": [
-                        "Allow",
-                        "Deny"
-                      ],
-                      "content": "The `Authorization` key is an optional replacement for the `Allowed` key, which has one of the following possible values:\n\n- `Allow`: Equivalent to a `true` value for the `Allowed` key\n- `Deny`: Equivalent to a `false` value for the `Allowed` key\n- `AllowStandardUserToSetSystemService`: Allows a standard (non-admin) user to configure the permissions for the specified app in the Privacy preferences for services that otherwise require admin authorization; only valid for the `ListenEvent` and `ScreenCapture` services\n\n> Note:\n> Every payload needs to include either `Authorization` or `Allowed`, but not both."
-                    },
-                    {
-                      "key": "Comment",
-                      "type": "<string>",
-                      "presence": "optional",
-                      "content": "Not used."
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "key": "BluetoothAlways",
-              "supportedOS": {
-                "macOS": {
-                  "introduced": "11.0",
-                  "deprecated": "27.0"
-                }
-              },
-              "type": "<array>",
-              "presence": "optional",
-              "content": "Specifies the policies for the app to access Bluetooth devices.\n\nDeprecated: use the `Privacy` key in the declarative management `com.apple.configuration.app.settings` configuration.",
+              "content": "Allows the application access to some files used in system administration.",
               "subkeytype": "Identity",
               "subkeys": [
                 {
@@ -8120,7 +8120,7 @@
           "type": "<boolean>",
           "presence": "optional",
           "default": true,
-          "content": "If `false`, the system disables content caching. This restriction is not supported on the user channel."
+          "content": "If `false`, the system disables content caching. This restriction is not supported on the user channel.\n\nFor declarative management, use the `DenyActivation` key in the `com.apple.configuration.content-cache.settings` configuration, which is the inverse of this restriction."
         },
         {
           "key": "allowContinuousPathKeyboard",
@@ -10831,7 +10831,7 @@
           "type": "<boolean>",
           "presence": "optional",
           "default": true,
-          "content": "If `false`, the system disables remote screen observation by the Classroom app. Nest this key beneath `allowScreenShot` as a subrestriction. If `allowScreenShot` is `false`, the Classroom app doesn't observe remote screens. Requires a supervised device until iOS 13 and macOS 10.15. Allowed for user enrollments in macOS 12 and later."
+          "content": "If `false`, the system denies remote screen observation by the Classroom app and turns off the Screen Sharing service on macOS. Active screen sharing sessions are stopped when this restriction is applied and users can't turn on Screen Sharing in System Settings. If `allowScreenShot` is `false`, the same behavior applies as remote screen observation requires `allowScreenShot` to be `true`. Requires a supervised device until iOS 13 and macOS 10.15. Allowed for user enrollments in macOS 12 and later."
         },
         {
           "key": "allowRosettaUsageAwareness",
@@ -17075,7 +17075,7 @@
             "allowmanualinstall": false,
             "sharedipad": {
               "mode": "allowed",
-              "devicechannel": false,
+              "devicechannel": true,
               "userchannel": true
             },
             "userenrollment": {
@@ -17755,7 +17755,7 @@
             "allowmanualinstall": false,
             "sharedipad": {
               "mode": "allowed",
-              "devicechannel": false,
+              "devicechannel": true,
               "userchannel": true
             },
             "userenrollment": {
@@ -17935,7 +17935,7 @@
             "SmartCard",
             "OpenID"
           ],
-          "content": "The Platform SSO authentication method the extension uses. Requires that the SSO Extension also supports the method.\nDon't use this. Use the `AuthenticationMethod` key in the `PlatformSSO` dictionary instead."
+          "content": "The Platform SSO authentication method the extension uses. Requires the SSO extension to also support the method.\nDon't use this. Use the `AuthenticationMethod` key in the `PlatformSSO` dictionary instead."
         },
         {
           "key": "RegistrationToken",
@@ -17981,7 +17981,7 @@
                 "SmartCard",
                 "OpenID"
               ],
-              "content": "The Platform SSO authentication method to use with the extension. Requires that the SSO Extension also support the method. `OpenID` is available in macOS 27 and later."
+              "content": "The Platform SSO authentication method to use with the extension. Requires the SSO extension to also support the method. Allowed values:\n\n* `Password`: The account uses a password for authentication.\n* `UserSecureEnclaveKey`: The account uses a Secure Enclave-backed key for authentication.\n* `SmartCard`: The account uses a smart card for authentication.\n* `OpenID`: The account uses OpenID for authentication. Available in macOS 27 and later. Requires `UseSharedDeviceKeys` to be `true`."
             },
             {
               "key": "UseSharedDeviceKeys",
@@ -18016,7 +18016,7 @@
               "type": "<boolean>",
               "presence": "optional",
               "default": false,
-              "content": "Enables creating users at the Login Window with an `AuthenticationMethod` of either `Password` or `SmartCard`. Requires that `UseSharedDeviceKeys` is `true`."
+              "content": "Enables creating users at the Login Window with an `AuthenticationMethod` of either `Password` or `SmartCard`. Requires `UseSharedDeviceKeys` to be `true`."
             },
             {
               "key": "EnableCreateFirstUserDuringSetup",
@@ -18035,7 +18035,7 @@
               "type": "<boolean>",
               "presence": "optional",
               "default": false,
-              "content": "Enables using identity provider accounts at authorization prompts. Requires that `UseSharedDeviceKeys` is `true`. The system assigns groups using `AdministratorGroups`, `AdditionalGroups`, or `AuthorizationGroups`."
+              "content": "Enables using identity provider accounts at authorization prompts. Requires `UseSharedDeviceKeys` to be `true`. The system assigns groups using `AdministratorGroups`, `AdditionalGroups`, or `AuthorizationGroups`."
             },
             {
               "key": "TokenToUserMapping",
@@ -18078,7 +18078,7 @@
                     "AccessKey",
                     "OpenID"
                   ],
-                  "content": "An authentication method to use for newly created accounts at login or during `Setup Assistant`. Allowed values:\n\n* `Password`: The account uses a password for authentication.\n* `SmartCard`: The account uses a smart card for authentication.\n* `AccessKey`: The account uses an access key for authentication.\n* `OpenID`: The account uses OpenID for authentication. Available in macOS 27 and later."
+                  "content": "An authentication method to use for newly created accounts at login or during `Setup Assistant`. Allowed values:\n\n* `Password`: The account uses a password for authentication.\n* `SmartCard`: The account uses a smart card for authentication.\n* `AccessKey`: The account uses an access key for authentication.\n* `OpenID`: The account uses OpenID for authentication. Available in macOS 27 and later. Requires `UseSharedDeviceKeys` to be `true`."
                 }
               ]
             },
@@ -18092,7 +18092,7 @@
                 "Groups",
                 "Temporary"
               ],
-              "content": "The permission to apply to newly created accounts at login. Allowed values:\n\n* `Standard`: The account is a standard user.\n* `Admin`: The system adds the account to the local administrators group.\n* `Groups`: The system assigns groups to the account using `AdministratorGroups`, `AdditionalGroups`, or `AuthorizationGroups`.\n* `Temporary`: The system uses a temporary session configuration for newly created accounts at login."
+              "content": "The permission to apply to newly created accounts at login. Allowed values:\n\n* `Standard`: The account is a standard user.\n* `Admin`: The system adds the account to the local administrators group.\n* `Groups`: The system assigns groups to the account using `AdministratorGroups`, `AdditionalGroups`, or `AuthorizationGroups`.\n* `Temporary`: The system uses a temporary session configuration for newly created accounts at login. Requires `UseSharedDeviceKeys` to be `true`."
             },
             {
               "key": "UserAuthorizationMode",
@@ -18201,7 +18201,7 @@
               },
               "type": "<array>",
               "presence": "optional",
-              "content": "The policy to apply when using Platform SSO at FileVault unlock on a Mac with Apple silicon.\n\n* `AttemptAuthentication`: The device attempts Platform SSO authentication before proceeding. If offline, unlock continues if the local account password matches. If online and the credential is incorrect, then the device requires a successful Platform SSO authentication is required, even if taken offline. Only use when `AuthenticationMethod` is `Password`.\n* `RequireAuthentication`: The device requires Platform SSO authentication before proceeding. If the device is offline and `AllowOfflineGracePeriod` is enabled, then the device uses the offline `OfflineGracePeriod` to determine if the user can proceed or not. If online and the credential is incorrect, then the device requires a valid Platform SSO authentication to proceed, regardless of the `OfflineGracePeriod`. If the account isn't registered for Platform SSO and `AllowAuthenticationGracePeriod` is enabled, then the device uses `AuthenticationGracePeriod` to determine if the user can proceed or not. Only use when `AuthenticationMethod` is `Password`.\n* `AllowOfflineGracePeriod`: The device allows the use of the `OfflineGracePeriod`. If `AllowOfflineGracePeriod` isn't set, then the device denies offline access. Only use when `AuthenticationMethod` is `Password` and `RequireAuthentication` is enabled, or `AuthenticationMethod` is `OpenID`.\n* `AllowAuthenticationGracePeriod`: The device allows the use of the `AuthenticationGracePeriod` for other local accounts when `RequireAuthentication` is enabled. The `AuthenticationGracePeriod` starts when any of the policies are updated. If `AllowAuthenticationGracePeriod` isn't set, then the device denies unregistered account access. Only use when `AuthenticationMethod` is `Password`.\n* `RequireTouchID`: The device requires the use of Touch ID (and not Apple Watch) for FileVault unlock. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.\n* `RequireTouchIDOrWatch`: The device requires the use of Touch ID or Apple Watch for FileVault unlock. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.\n* `AllowOpenIDForTouchIDFallback`: The device allows web login as a fallback if Touch ID fails or isn't available. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.",
+              "content": "The policy to apply when using Platform SSO at FileVault unlock on a Mac with Apple silicon.\n\n* `AttemptAuthentication`: The device attempts Platform SSO authentication before proceeding. If offline, unlock continues if the local account password matches. If online and the credential is incorrect, then the device requires a successful Platform SSO authentication is required, even if taken offline. Only use when `AuthenticationMethod` is `Password`.\n* `RequireAuthentication`: The device requires Platform SSO authentication before proceeding. If the device is offline and `AllowOfflineGracePeriod` is enabled, then the device uses the offline `OfflineGracePeriod` to determine if the user can proceed or not. If online and the credential is incorrect, then the device requires a valid Platform SSO authentication to proceed, regardless of the `OfflineGracePeriod`. If the account isn't registered for Platform SSO and `AllowAuthenticationGracePeriod` is enabled, then the device uses `AuthenticationGracePeriod` to determine if the user can proceed or not. Only use when `AuthenticationMethod` is `Password`.\n* `AllowOfflineGracePeriod`: The device allows the use of the `OfflineGracePeriod`. If `AllowOfflineGracePeriod` isn't set, then the device denies offline access. Only use when `AuthenticationMethod` is `Password` and `RequireAuthentication` is enabled, or `AuthenticationMethod` is `OpenID`.\n* `AllowAuthenticationGracePeriod`: The device allows the use of the `AuthenticationGracePeriod` for other local accounts when `RequireAuthentication` is enabled. The `AuthenticationGracePeriod` starts when any of the policies are updated. If `AllowAuthenticationGracePeriod` isn't set, then the device denies unregistered account access. Only use when `AuthenticationMethod` is `Password`.\n* `RequireTouchID`: The device requires the use of Touch ID (and not Apple Watch) for FileVault unlock. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey` and `UseSharedDeviceKeys` is `true`.\n* `RequireTouchIDOrWatch`: The device requires the use of Touch ID or Apple Watch for FileVault unlock. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey` and `UseSharedDeviceKeys` is `true`.\n* `AllowOpenIDForTouchIDFallback`: The device allows web login as a fallback if Touch ID fails or isn't available. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.",
               "subkeys": [
                 {
                   "key": "policy",
@@ -18229,7 +18229,7 @@
               },
               "type": "<array>",
               "presence": "optional",
-              "content": "The policy to apply when using Platform SSO at the Login Window.\n\n* `AttemptAuthentication`: The device attempts Platform SSO authentication before proceeding. If offline, login continues if the local account password matches. If online and the credential is incorrect, then the device requires a successful Platform SSO authentication to proceed, even if taken offline. Only use when `AuthenticationMethod` is `Password`.\n* `RequireAuthentication`: The device requires Platform SSO authentication before proceeding. If the device is offline and `AllowOfflineGracePeriod` is enabled, then the device uses the offline `OfflineGracePeriod` to determine if the user can proceed or not. If online and the credential is incorrect, then the device requires a valid Platform SSO authentication to proceed, regardless of the `OfflineGracePeriod`. If the account isn't registered for Platform SSO and `AllowAuthenticationGracePeriod` is enabled, then the device uses the `AuthenticationGracePeriod` to determine if the user can proceed or not. Only use when `AuthenticationMethod` is `Password`.\n* `AllowOfflineGracePeriod`: The device allows the use of the `OfflineGracePeriod`. If `AllowOfflineGracePeriod` isn't set, then the device denies offline access. Only use when `AuthenticationMethod` is `Password` and `RequireAuthentication` is enabled, or `AuthenticationMethod` is `OpenID`.\n* `AllowAuthenticationGracePeriod`: The device allows the use of the `AuthenticationGracePeriod` for other local accounts when `RequireAuthentication` is enabled. The `AuthenticationGracePeriod` starts when any of the policies have been updated. If `AllowAuthenticationGracePeriod` isn't set, then the device denies unregistered account access. Only use when `AuthenticationMethod` is `Password`.\n* `RequireTouchID`: The device requires the use of Touch ID (and not Apple Watch) for login. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.\n* `RequireTouchIDOrWatch`: The device requires the use of Touch ID or Apple Watch for login. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.\n* `AllowOpenIDForTouchIDFallback`: The device allows web login as fallback if Touch ID fails or isn't available. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.",
+              "content": "The policy to apply when using Platform SSO at the Login Window.\n\n* `AttemptAuthentication`: The device attempts Platform SSO authentication before proceeding. If offline, login continues if the local account password matches. If online and the credential is incorrect, then the device requires a successful Platform SSO authentication to proceed, even if taken offline. Only use when `AuthenticationMethod` is `Password`.\n* `RequireAuthentication`: The device requires Platform SSO authentication before proceeding. If the device is offline and `AllowOfflineGracePeriod` is enabled, then the device uses the offline `OfflineGracePeriod` to determine if the user can proceed or not. If online and the credential is incorrect, then the device requires a valid Platform SSO authentication to proceed, regardless of the `OfflineGracePeriod`. If the account isn't registered for Platform SSO and `AllowAuthenticationGracePeriod` is enabled, then the device uses the `AuthenticationGracePeriod` to determine if the user can proceed or not. Only use when `AuthenticationMethod` is `Password`.\n* `AllowOfflineGracePeriod`: The device allows the use of the `OfflineGracePeriod`. If `AllowOfflineGracePeriod` isn't set, then the device denies offline access. Only use when `AuthenticationMethod` is `Password` and `RequireAuthentication` is enabled, or `AuthenticationMethod` is `OpenID`.\n* `AllowAuthenticationGracePeriod`: The device allows the use of the `AuthenticationGracePeriod` for other local accounts when `RequireAuthentication` is enabled. The `AuthenticationGracePeriod` starts when any of the policies have been updated. If `AllowAuthenticationGracePeriod` isn't set, then the device denies unregistered account access. Only use when `AuthenticationMethod` is `Password`.\n* `RequireTouchID`: The device requires the use of Touch ID (and not Apple Watch) for login. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey` and `UseSharedDeviceKeys` is `true`.\n* `RequireTouchIDOrWatch`: The device requires the use of Touch ID or Apple Watch for login. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey` and `UseSharedDeviceKeys` is `true`.\n* `AllowOpenIDForTouchIDFallback`: The device allows web login as fallback if Touch ID fails or isn't available. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.",
               "subkeys": [
                 {
                   "key": "policy",
@@ -18257,7 +18257,7 @@
               },
               "type": "<array>",
               "presence": "optional",
-              "content": "The policy to apply when using Platform SSO at screensaver unlock.\n\n* `AttemptAuthentication`: The device attempts Platform SSO authentication before proceeding. If offline, unlock will continue if the local account password matches. If online and the credential is incorrect, then the device requires a successful Platform SSO authentication to proceed, even if taken offline. Only use when `AuthenticationMethod` is `Password`.\n* `RequireAuthentication`: The device requires Platform SSO authentication before proceeding. If the device is offline and `AllowOfflineGracePeriod` is enabled, then the offline `OfflineGracePeriod` is used to determine if the user can proceed or not. If online and the credential is incorrect, then the device requires a valid Platform SSO authentication to proceed regardless of the `OfflineGracePeriod`. If the account isn't registered for Platform SSO and `AllowAuthenticationGracePeriod` is enabled, then the device uses `AuthenticationGracePeriod` to determine if the user can proceed or not. Only use when `AuthenticationMethod` is `Password`.\n* `AllowOfflineGracePeriod`: The device allows the use of the `OfflineGracePeriod`. If `AllowOfflineGracePeriod` isn't set, then the device denies offline access. Only use when `AuthenticationMethod` is `Password` and `RequireAuthentication` is enabled, or `AuthenticationMethod` is `OpenID`.\n* `AllowAuthenticationGracePeriod`: The device allows the use of the `AuthenticationGracePeriod` for other local accounts when `RequireAuthentication` is enabled. The `AuthenticationGracePeriod` starts when any of the policies have been updated. If `AllowAuthenticationGracePeriod` isn't set, then the device denies the unregistered account access. Only use when `AuthenticationMethod` is `Password`.\n* `AllowTouchIDOrWatchForUnlock`: The device allows Touch ID or Apple Watch to unlock the screensaver instead of Platform SSO authentication when `RequireAuthentication` is enabled. Only use when `AuthenticationMethod` is `Password`.\n* `RequireTouchID`: The device requires the use of Touch ID (and not Apple Watch) for unlock. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.\n* `RequireTouchIDOrWatch`: The device requires the use of Touch ID or Apple Watch for unlock. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.\n* `AllowOpenIDForTouchIDFallback`: The device allows web login as fallback if Touch ID fails or isn't available. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.",
+              "content": "The policy to apply when using Platform SSO at screensaver unlock.\n\n* `AttemptAuthentication`: The device attempts Platform SSO authentication before proceeding. If offline, unlock will continue if the local account password matches. If online and the credential is incorrect, then the device requires a successful Platform SSO authentication to proceed, even if taken offline. Only use when `AuthenticationMethod` is `Password`.\n* `RequireAuthentication`: The device requires Platform SSO authentication before proceeding. If the device is offline and `AllowOfflineGracePeriod` is enabled, then the offline `OfflineGracePeriod` is used to determine if the user can proceed or not. If online and the credential is incorrect, then the device requires a valid Platform SSO authentication to proceed regardless of the `OfflineGracePeriod`. If the account isn't registered for Platform SSO and `AllowAuthenticationGracePeriod` is enabled, then the device uses `AuthenticationGracePeriod` to determine if the user can proceed or not. Only use when `AuthenticationMethod` is `Password`.\n* `AllowOfflineGracePeriod`: The device allows the use of the `OfflineGracePeriod`. If `AllowOfflineGracePeriod` isn't set, then the device denies offline access. Only use when `AuthenticationMethod` is `Password` and `RequireAuthentication` is enabled, or `AuthenticationMethod` is `OpenID`.\n* `AllowAuthenticationGracePeriod`: The device allows the use of the `AuthenticationGracePeriod` for other local accounts when `RequireAuthentication` is enabled. The `AuthenticationGracePeriod` starts when any of the policies have been updated. If `AllowAuthenticationGracePeriod` isn't set, then the device denies the unregistered account access. Only use when `AuthenticationMethod` is `Password`.\n* `AllowTouchIDOrWatchForUnlock`: The device allows Touch ID or Apple Watch to unlock the screensaver instead of Platform SSO authentication when `RequireAuthentication` is enabled. Only use when `AuthenticationMethod` is `Password`.\n* `RequireTouchID`: The device requires the use of Touch ID (and not Apple Watch) for unlock. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey` and `UseSharedDeviceKeys` is `true`.\n* `RequireTouchIDOrWatch`: The device requires the use of Touch ID or Apple Watch for unlock. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey` and `UseSharedDeviceKeys` is `true`.\n* `AllowOpenIDForTouchIDFallback`: The device allows web login as fallback if Touch ID fails or isn't available. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.",
               "subkeys": [
                 {
                   "key": "policy",
@@ -18276,6 +18276,18 @@
                   "content": "The policy to apply."
                 }
               ]
+            },
+            {
+              "key": "AlwaysUseLoginUI",
+              "supportedOS": {
+                "macOS": {
+                  "introduced": "27.2"
+                }
+              },
+              "type": "<boolean>",
+              "presence": "optional",
+              "default": false,
+              "content": "If `true`, the system uses the Platform SSO login UI at the Login Window, screensaver unlock, and FileVault unlock for every configuration that supports it.\nIf `false`, the system uses the Platform SSO login UI only when `AuthenticationMethod` is set to `OpenID`, or when `LoginPolicy`, `UnlockPolicy` or `FileVaultPolicy` are set to `RequireTouchID` or `RequireTouchIDOrWatch`."
             },
             {
               "key": "OfflineGracePeriod",
@@ -18364,7 +18376,7 @@
               "type": "<boolean>",
               "presence": "optional",
               "default": false,
-              "content": "If `true`, the system enables the PlatformSSO registration process during Setup Assistant on devices running macOS 26 and later. Set this key to `true` when configuring PlatformSSO before enrollment using the `com.apple.psso.required` error response."
+              "content": "If `true`, the system enables the Platform SSO registration process during Setup Assistant on devices running macOS 26 and later. Set this key to `true` when you use the `com.apple.psso.required` error response to configure Platform SSO before enrollment. Requires `UseSharedDeviceKeys` to be `true`."
             },
             {
               "key": "WebLoginURLAllowList",
@@ -18396,6 +18408,25 @@
               "presence": "optional",
               "default": false,
               "content": "If `true`, the system detects the password during web login and synchronizes it to the local account password for the user."
+            },
+            {
+              "key": "AdditionalHTTPHeaders",
+              "supportedOS": {
+                "macOS": {
+                  "introduced": "27.2"
+                }
+              },
+              "type": "<dictionary>",
+              "presence": "optional",
+              "content": "A dictionary with keys and values that are strings. The keys are HTTP header names, and the values are HTTP header values. The device adds these headers to nonce, pre-authentication, login, key and key exchange requests for Platform SSO. The device limits the number of headers to 20, the length of the header name to 128 characters, and the length of the header value to 2048 characters.",
+              "subkeys": [
+                {
+                  "key": "ANY",
+                  "type": "<string>",
+                  "presence": "optional",
+                  "content": "Keys and values to pass as HTTP headers to the identity provider."
+                }
+              ]
             }
           ]
         }
@@ -34758,6 +34789,16 @@
           "note": "Each configuration will have a corresponding status item."
         }
       ],
+      "notes": [
+        {
+          "title": "Updating accounts",
+          "content": "When the device applies an updated configuration to an existing account, the device has to recreate the account (remove the old one and add a new one) when significant properties of the account change. That process discards any data in the existing account, and the new account reloads the data from the server. The device does an in-place account update when there are no changes to the significant properties, and it preserves the existing account data. The device recreates the account when updating if any of the following significant properties in the configuration change:\n\n* `HostName`\n* `Port`\n* `UserName` in `AuthenticationCredentialsAssetReference`"
+        },
+        {
+          "title": "Transition account profiles to declarative device management",
+          "content": "A declarative account configuration can take control of an account installed using a profile payload, provided the accounts are the same. This avoids the need to first remove the profile and its account, before installing the declarative equivalent. Only accounts installed using device management can be migrated.\n\nThe device detects if an account configuration can be migrated by comparing properties of the new account configuration with those of any accounts of the same type installed using a profile. Control is only migrated to declarative device management when there is exactly one match for the account properties. The account properties checked are:\n\n* `HostName`\n* `Port`\n* `UserName` in `AuthenticationCredentialsAssetReference`\n\nWhen declarative device management takes control of an account, the following occurs:\n\n1. The existing account is updated in-place with the configuration properties, without loss of account data or the need to resend account data.\n2. Any attempt to update the account via the profile payload fails.\n3. Removing the profile doesn't remove an account controlled by declarative device management."
+        }
+      ],
       "examples": [
         {
           "title": "Configuration example",
@@ -34874,6 +34915,16 @@
           "note": "Each configuration will have a corresponding status item."
         }
       ],
+      "notes": [
+        {
+          "title": "Updating accounts",
+          "content": "When the device applies an updated configuration to an existing account, the device has to recreate the account (remove the old one and add a new one) when significant properties of the account change. That process discards any data in the existing account, and the new account reloads the data from the server. The device does an in-place account update when there are no changes to the significant properties, and it preserves the existing account data. The device recreates the account when updating if any of the following significant properties in the configuration change:\n\n* `HostName`\n* `Port`\n* `UserName` in `AuthenticationCredentialsAssetReference`"
+        },
+        {
+          "title": "Transition account profiles to declarative device management",
+          "content": "A declarative account configuration can take control of an account installed using a profile payload, provided the accounts are the same. This avoids the need to first remove the profile and its account, before installing the declarative equivalent. Only accounts installed using device management can be migrated.\n\nThe device detects if an account configuration can be migrated by comparing properties of the new account configuration with those of any accounts of the same type installed using a profile. Control is only migrated to declarative device management when there is exactly one match for the account properties. The account properties checked are:\n\n* `HostName`\n* `Port`\n* `UserName` in `AuthenticationCredentialsAssetReference`\n\nWhen declarative device management takes control of an account, the following occurs:\n\n1. The existing account is updated in-place with the configuration properties, without loss of account data or the need to resend account data.\n2. Any attempt to update the account via the profile payload fails.\n3. Removing the profile doesn't remove an account controlled by declarative device management."
+        }
+      ],
       "examples": [
         {
           "title": "Configuration example",
@@ -34955,7 +35006,7 @@
           "title": "Enabled protocol types",
           "type": "<array>",
           "presence": "required",
-          "content": "The set of protocol types to enable on the Exchange server, in order of preference. This is an array of unique strings with possible values:\n\n- `EAS:` Exchange ActiveSync\n- `EWS:` Exchange Web Services\n\nIf the device supports one or more of the listed protocol types, it sets up an account for the first supported type.\n\nIf the device doesn't support any of the listed protocol types, it doesn't set up an account and the system reports an error.",
+          "content": "The set of protocol types to enable on the Exchange server, in order of preference. This is an array of unique strings with possible values:\n\n- `EAS:` Exchange ActiveSync\n- `EWS:` Exchange Web Services\n- `Graph:` Microsoft Graph\n\nIf the device supports one or more of the listed protocol types, it sets up an account for the first supported type.\n\nIf the device doesn't support any of the listed protocol types, it doesn't set up an account and the system reports an error.",
           "subkeys": [
             {
               "key": "EnabledProtocolTypesItem",
@@ -34963,7 +35014,8 @@
               "presence": "required",
               "rangelist": [
                 "EAS",
-                "EWS"
+                "EWS",
+                "Graph"
               ]
             }
           ]
@@ -35344,6 +35396,16 @@
           "note": "Each configuration will have a corresponding status item."
         }
       ],
+      "notes": [
+        {
+          "title": "Updating accounts",
+          "content": "When the device applies an updated configuration to an existing account, the device has to recreate the account (remove the old one and add a new one) when significant properties of the account change. That process discards any data in the existing account, and the new account reloads the data from the server. The device does an in-place account update when there are no changes to the significant properties, and it preserves the existing account data. The device recreates the account when updating if any of the following significant properties in the configuration change:\n\nFor `EAS`:\n\n* `HostName`\n* the user name\n\nFor `EWS`:\n\n* `HostName`\n* `Port`\n* `Path`\n* `ExternalHostName`\n* `ExternalPort`\n* `External Path`\n* the user name\n\nFor `Graph`:\n\n* the user name\n\nThe user name is `UserName` in `AuthenticationCredentialsAssetReference`, or `EmailAddress` in `UserIdentityAssetReference` when the configuration has no credential asset."
+        },
+        {
+          "title": "Transition account profiles to declarative device management",
+          "content": "A declarative account configuration can take control of an account installed using a profile payload, provided the accounts are the same. This avoids the need to first remove the profile and its account, before installing the declarative equivalent. Only accounts installed using device management can be migrated.\n\nThe device detects if an account configuration can be migrated by comparing properties of the new account configuration with those of any accounts of the same type installed using a profile. Control is only migrated to declarative device management when there is exactly one match for the account properties. The account properties checked are:\n\n* `EmailAddress` in `UserIdentityAssetReference`\n\nWhen declarative device management takes control of an account, the following occurs:\n\n1. The existing account is updated in-place with the configuration properties, without loss of account data or the need to resend account data.\n2. Any attempt to update the account via the profile payload fails.\n3. Removing the profile doesn't remove an account controlled by declarative device management."
+        }
+      ],
       "examples": [
         {
           "title": "Configuration example",
@@ -35437,6 +35499,16 @@
             "account.list.google"
           ],
           "note": "Each configuration will have a corresponding status item."
+        }
+      ],
+      "notes": [
+        {
+          "title": "Updating accounts",
+          "content": "When the device applies an updated configuration to an existing account, the device has to recreate the account (remove the old one and add a new one) when significant properties of the account change. That process discards any data in the existing account, and the new account reloads the data from the server. The device does an in-place account update when there are no changes to the significant properties, and it preserves the existing account data. The device recreates the account when updating if any of the following significant properties in the configuration change:\n\n* `EmailAddress` in `UserIdentityAssetReference`"
+        },
+        {
+          "title": "Transition account profiles to declarative device management",
+          "content": "A declarative account configuration can take control of an account installed using a profile payload, provided the accounts are the same. This avoids the need to first remove the profile and its account, before installing the declarative equivalent. Only accounts installed using device management can be migrated.\n\nThe device detects if an account configuration can be migrated by comparing properties of the new account configuration with those of any accounts of the same type installed using a profile. Control is only migrated to declarative device management when there is exactly one match for the account properties. The account properties checked are:\n\n* `EmailAddress` in `UserIdentityAssetReference`\n\nWhen declarative device management takes control of an account, the following occurs:\n\n1. The existing account is updated in-place with the configuration properties, without loss of account data or the need to resend account data.\n2. Any attempt to update the account via the profile payload fails.\n3. Removing the profile doesn't remove an account controlled by declarative device management."
         }
       ],
       "examples": [
@@ -35589,6 +35661,16 @@
             "account.list.ldap"
           ],
           "note": "Each configuration will have a corresponding status item."
+        }
+      ],
+      "notes": [
+        {
+          "title": "Updating accounts",
+          "content": "When the device applies an updated configuration to an existing account, the device has to recreate the account (remove the old one and add a new one) when significant properties of the account change. That process discards any data in the existing account, and the new account reloads the data from the server. The device does an in-place account update when there are no changes to the significant properties, and it preserves the existing account data. The device recreates the account when updating if any of the following significant properties in the configuration change:\n\n* `HostName`\n* `Port`\n* `UserName` in `AuthenticationCredentialsAssetReference`"
+        },
+        {
+          "title": "Transition account profiles to declarative device management",
+          "content": "A declarative account configuration can take control of an account installed using a profile payload, provided the accounts are the same. This avoids the need to first remove the profile and its account, before installing the declarative equivalent. Only accounts installed using device management can be migrated.\n\nThe device detects if an account configuration can be migrated by comparing properties of the new account configuration with those of any accounts of the same type installed using a profile. Control is only migrated to declarative device management when there is exactly one match for the account properties. The account properties checked are:\n\n* `HostName`\n* `Port`\n* `UserName` in `AuthenticationCredentialsAssetReference`\n\nWhen declarative device management takes control of an account, the following occurs:\n\n1. The existing account is updated in-place with the configuration properties, without loss of account data or the need to resend account data.\n2. Any attempt to update the account via the profile payload fails.\n3. Removing the profile doesn't remove an account controlled by declarative device management."
         }
       ],
       "examples": [
@@ -35912,6 +35994,16 @@
           "note": "Each configuration will have a corresponding status item for incoming and outgoing accounts."
         }
       ],
+      "notes": [
+        {
+          "title": "Updating accounts",
+          "content": "When the device applies an updated configuration to an existing account, the device has to recreate the account (remove the old one and add a new one) when significant properties of the account change. That process discards any data in the existing account, and the new account reloads the data from the server. The device does an in-place account update when there are no changes to the significant properties, and it preserves the existing account data. The device recreates the account when updating if any of the following significant properties in the configuration change:\n\n* `IncomingServer.HostName`\n* `IncomingServer.ServerType`\n* `IncomingServer.Port`\n* `UserName` in `IncomingServer.AuthenticationCredentialsAssetReference`\n* `OutgoingServer.HostName`\n* `OutgoingServer.Port`\n* `UserName` in `OutgoingServer.AuthenticationCredentialsAssetReference`\n\nIn macOS, only `IncomingServer.HostName`, `IncomingServer.Port`, and `UserName` in `IncomingServer.AuthenticationCredentialsAssetReference` cause a recreation, and the account keeps its original type after an `IncomingServer.ServerType` change."
+        },
+        {
+          "title": "Transition account profiles to declarative device management",
+          "content": "A declarative account configuration can take control of an account installed using a profile payload, provided the accounts are the same. This avoids the need to first remove the profile and its account, before installing the declarative equivalent. Only accounts installed using device management can be migrated.\n\nThe device detects if an account configuration can be migrated by comparing properties of the new account configuration with those of any accounts of the same type installed using a profile. Control is only migrated to declarative device management when there is exactly one match for the account properties. The account properties checked are:\n\n* `EmailAddress` in `UserIdentityAssetReference`\n* `IncomingServer.HostName`\n* `IncomingServer.Port`\n* `UserName` in `IncomingServer.AuthenticationCredentialsAssetReference`\n* `OutgoingServer.HostName`\n* `OutgoingServer.Port`\n* `UserName` in `OutgoingServer.AuthenticationCredentialsAssetReference`\n\nWhen declarative device management takes control of an account, the following occurs:\n\n1. The existing account is updated in-place with the configuration properties, without loss of account data or the need to resend account data.\n2. Any attempt to update the account via the profile payload fails.\n3. Removing the profile doesn't remove an account controlled by declarative device management."
+        }
+      ],
       "examples": [
         {
           "title": "Configuration example",
@@ -35919,6 +36011,70 @@
             {
               "description": "This configuration sets up an IMAP email account with SMTP outgoing mail.",
               "file": "examples/declarative/declarations/configurations/account.mail/example1.json"
+            }
+          ]
+        }
+      ],
+      "_category": "configurations"
+    },
+    "account.settings": {
+      "title": "Account Settings",
+      "description": "The declaration to configure account settings.",
+      "payload": {
+        "declarationtype": "com.apple.configuration.account.settings",
+        "supportedOS": {
+          "iOS": {
+            "introduced": "n/a"
+          },
+          "macOS": {
+            "introduced": "27.2",
+            "allowed-enrollments": [
+              "supervised"
+            ],
+            "allowed-scopes": [
+              "system",
+              "user"
+            ]
+          },
+          "tvOS": {
+            "introduced": "n/a"
+          },
+          "visionOS": {
+            "introduced": "n/a"
+          },
+          "watchOS": {
+            "introduced": "n/a"
+          }
+        },
+        "apply": "combined"
+      },
+      "payloadkeys": [
+        {
+          "key": "Exchange",
+          "title": "Exchange",
+          "type": "<dictionary>",
+          "presence": "optional",
+          "content": "If present, configures settings for Exchange accounts.",
+          "subkeys": [
+            {
+              "key": "AllowEWSRetirementAlerts",
+              "title": "Allow EWS Retirement Alerts",
+              "type": "<boolean>",
+              "presence": "optional",
+              "default": true,
+              "combinetype": "boolean-and",
+              "content": "If `false`, the system doesn't alert the user that an Exchange account has lost, or is about to lose, access because Microsoft is ending support for Exchange Web Services. Only applies to Exchange accounts installed by an organization."
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "title": "Configuration example",
+          "files": [
+            {
+              "description": "This configuration prevents alerts about the retirement of Exchange Web Services.",
+              "file": "examples/declarative/declarations/configurations/account.settings/example1.json"
             }
           ]
         }
@@ -36012,6 +36168,16 @@
             "account.list.subscribed-calendar"
           ],
           "note": "Each configuration will have a corresponding status item."
+        }
+      ],
+      "notes": [
+        {
+          "title": "Updating accounts",
+          "content": "When the device applies an updated configuration to an existing account, the device has to recreate the account (remove the old one and add a new one) when significant properties of the account change. That process discards any data in the existing account, and the new account reloads the data from the server. The device does an in-place account update when there are no changes to the significant properties, and it preserves the existing account data. The device recreates the account when updating if any of the following significant properties in the configuration change:\n\n* `CalendarURL`\n* `UserName` in `AuthenticationCredentialsAssetReference`"
+        },
+        {
+          "title": "Transition account profiles to declarative device management",
+          "content": "A declarative account configuration can take control of an account installed using a profile payload, provided the accounts are the same. This avoids the need to first remove the profile and its account, before installing the declarative equivalent. Only accounts installed using device management can be migrated.\n\nThe device detects if an account configuration can be migrated by comparing properties of the new account configuration with those of any accounts of the same type installed using a profile. Control is only migrated to declarative device management when there is exactly one match for the account properties. The account properties checked are:\n\n* `CalendarURL`\n* `UserName` in `AuthenticationCredentialsAssetReference`\n\nWhen declarative device management takes control of an account, the following occurs:\n\n1. The existing account is updated in-place with the configuration properties, without loss of account data or the need to resend account data.\n2. Any attempt to update the account via the profile payload fails.\n3. Removing the profile doesn't remove an account controlled by declarative device management."
         }
       ],
       "examples": [
@@ -37082,7 +37248,7 @@
               "title": "App privacy permission defaults",
               "type": "<dictionary>",
               "presence": "optional",
-              "content": "The dictionary of app privacy permission defaults. Each key in the dictionary is an app identifier. The dictionary values represent the permission defaults that the device applies for each matching app.\n\nIn iOS, the app identifier is a bundle ID, for example, \"com.example.app\".\n\nIn macOS, the app identifier is a composed identifier. The format of the composed identifier is \"Bundle-ID {Designated-Requirement}\". \"Bundle-ID\" is the bundle identifier string of the app. \"Designated-Requirement\" is the designated requirement string the device uses to match the code signature of the app. For example, \"com.example.app {anchor apple generic}\". The device only applies defaults for an app if its code signature matches the composed identifier.",
+              "content": "The dictionary of app privacy permission defaults. Each key in the dictionary is an app identifier. The dictionary values represent the permission defaults that the device applies for each matching app.\n\nIn iOS, the app identifier is a bundle ID, for example, \"com.example.app\".\n\nIn macOS, the app identifier is a composed identifier. The format of the composed identifier is \"Bundle-ID {Designated-Requirement}\". \"Bundle-ID\" is the bundle identifier string of the app. \"Designated-Requirement\" is the designated requirement string the device uses to match the code signature of the app. For example, \"com.example.app {anchor apple generic}\". The device only applies defaults for an app if its code signature matches the composed identifier. The format of the designated requirement is defined in [Inside Code Signing Requirements](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements).",
               "subkeys": [
                 {
                   "key": "ANY",
@@ -37431,6 +37597,73 @@
             {
               "description": "This configuration enables temporary pairing and sets an unpairing time of 6 pm.",
               "file": "examples/declarative/declarations/configurations/audio-accessory.settings/example1.json"
+            }
+          ]
+        }
+      ],
+      "_category": "configurations"
+    },
+    "battery.settings": {
+      "title": "Battery Settings",
+      "description": "The declaration to configure battery settings.",
+      "payload": {
+        "declarationtype": "com.apple.configuration.battery.settings",
+        "supportedOS": {
+          "iOS": {
+            "introduced": "27.3",
+            "allowed-enrollments": [
+              "supervised"
+            ],
+            "allowed-scopes": [
+              "system"
+            ],
+            "sharedipad": {
+              "allowed-scopes": []
+            }
+          },
+          "macOS": {
+            "introduced": "n/a"
+          },
+          "tvOS": {
+            "introduced": "n/a"
+          },
+          "visionOS": {
+            "introduced": "n/a"
+          },
+          "watchOS": {
+            "introduced": "n/a"
+          }
+        },
+        "apply": "combined"
+      },
+      "payloadkeys": [
+        {
+          "key": "ShipMode",
+          "title": "Ship mode",
+          "type": "<string>",
+          "presence": "optional",
+          "rangelist": [
+            "normal",
+            "shippable"
+          ],
+          "default": "normal",
+          "combinetype": "enum-last",
+          "content": "The target ship mode for the device's battery, which has the following values:\n\n- `normal`: The device charges its battery normally.\n- `shippable`: The device limits and discharges its battery so that it meets shipping regulations.\n\nThe device reaches the target mode asynchronously and reports its progress with the `device.power.battery-ship-mode` status item."
+        }
+      ],
+      "notes": [
+        {
+          "title": "",
+          "content": "The device doesn't reach the target charge level immediately. After the `shippable` mode is applied, the device starts discharges the battery and reports the `preparing` state during the discharge. When the charge level has reached a level that meets shipping regulations, the device reports the `shippable` state.\n\nOnce the device is `shippable`, it locks ship mode for a period. Changing the value back to `normal` before that lock expires doesn't resume normal charging right away: the device reports `reverting` until the lock expires, and then reports `normal`.\n\nFor more information about battery ship mode see [Prepare your iPhone 18 Pro Max to ship](https://support.apple.com/127848)."
+        }
+      ],
+      "examples": [
+        {
+          "title": "Configuration example",
+          "files": [
+            {
+              "description": "This configuration makes the device prepare its battery for shipping.",
+              "file": "examples/declarative/declarations/configurations/battery.settings/example1.json"
             }
           ]
         }
@@ -38151,7 +38384,7 @@
                 "SmartCard",
                 "OpenID"
               ],
-              "content": "The Platform SSO authentication method to use with the extension. Requires that the SSO Extension also support the method."
+              "content": "The Platform SSO authentication method to use with the extension. Requires the SSO extension to also support the method. Allowed values:\n\n* `Password`: The account uses a password for authentication.\n* `UserSecureEnclaveKey`: The account uses a Secure Enclave-backed key for authentication.\n* `SmartCard`: The account uses a smart card for authentication.\n* `OpenID`: The account uses OpenID for authentication. Requires `UseSharedDeviceKeys` to be `true`."
             },
             {
               "key": "RegistrationToken",
@@ -38239,7 +38472,7 @@
                   "type": "<boolean>",
                   "presence": "optional",
                   "default": false,
-                  "content": "Enables creating users at the Login Window with an `AuthenticationMethod` of either `Password` or `SmartCard`. Requires that `UseSharedDeviceKeys` is `true`."
+                  "content": "Enables creating users at the Login Window with an `AuthenticationMethod` of either `Password` or `SmartCard`. Requires `UseSharedDeviceKeys` to be `true`."
                 },
                 {
                   "key": "EnableFirstUserDuringSetup",
@@ -38255,7 +38488,7 @@
                   "type": "<boolean>",
                   "presence": "optional",
                   "default": false,
-                  "content": "If `true`, the system enables the PlatformSSO registration process during Setup Assistant on devices running macOS 26 and later. Set this key to `true` when configuring PlatformSSO before enrollment using the `com.apple.psso.required` error response."
+                  "content": "If `true`, the system enables the Platform SSO registration process during Setup Assistant. Set this key to `true` when you use the `com.apple.psso.required` error response to configure Platform SSO before enrollment. Requires `UseSharedDeviceKeys` to be `true`."
                 },
                 {
                   "key": "NewUserAuthenticationMethods",
@@ -38274,7 +38507,7 @@
                         "AccessKey",
                         "OpenID"
                       ],
-                      "content": "An authentication method to use for newly created accounts at login or during `Setup Assistant`. Allowed values:\n\n* `Password`: The account uses a password for authentication.\n* `SmartCard`: The account uses a smart card for authentication.\n* `AccessKey`: The account uses an access key for authentication.\n* `OpenID`: The account uses OpenID for authentication."
+                      "content": "An authentication method to use for newly created accounts at login or during `Setup Assistant`. Allowed values:\n\n* `Password`: The account uses a password for authentication.\n* `SmartCard`: The account uses a smart card for authentication.\n* `AccessKey`: The account uses an access key for authentication.\n* `OpenID`: The account uses OpenID for authentication. Requires `UseSharedDeviceKeys` to be `true`."
                     }
                   ]
                 },
@@ -38289,7 +38522,7 @@
                     "Groups",
                     "Temporary"
                   ],
-                  "content": "The permission to apply to newly created accounts at login. Allowed values:\n\n* `Standard`: The account is a standard user.\n* `Admin`: The system adds the account to the local administrators group.\n* `Groups`: The system assigns groups to the account using `Authorization.AdministratorGroups`, `Authorization.AdditionalGroups`, or `Authorization.AuthorizationGroups`.\n* `Temporary`: The system uses a temporary session configuration for newly created accounts at login."
+                  "content": "The permission to apply to newly created accounts at login. Allowed values:\n\n* `Standard`: The account is a standard user.\n* `Admin`: The system adds the account to the local administrators group.\n* `Groups`: The system assigns groups to the account using `Authorization.AdministratorGroups`, `Authorization.AdditionalGroups`, or `Authorization.AuthorizationGroups`.\n* `Temporary`: The system uses a temporary session configuration for newly created accounts at login. Requires `UseSharedDeviceKeys` to be `true`."
                 },
                 {
                   "key": "TokenToUserMapping",
@@ -38337,7 +38570,7 @@
                   "type": "<boolean>",
                   "presence": "optional",
                   "default": false,
-                  "content": "Enables using identity provider accounts at authorization prompts. Requires that `UseSharedDeviceKeys` is `true`. The system assigns groups using `AdministratorGroups`, `AdditionalGroups`, or `AuthorizationGroups`."
+                  "content": "Enables using identity provider accounts at authorization prompts. Requires `UseSharedDeviceKeys` to be `true`. The system assigns groups using `AdministratorGroups`, `AdditionalGroups`, or `AuthorizationGroups`."
                 },
                 {
                   "key": "UserAuthorizationMode",
@@ -38410,7 +38643,7 @@
                   "title": "Reader group identifier",
                   "type": "<data>",
                   "presence": "optional",
-                  "content": "The reader group identifier for use with the `AccessKey`. The value needs to match the configured access key. Required if `UserCreation.AuthenticationMethods` contains `AccessKey`."
+                  "content": "The reader group identifier for use with the `AccessKey`. The value needs to match the configured access key. Required if `UserCreation.NewUserAuthenticationMethods` contains `AccessKey`."
                 },
                 {
                   "key": "TerminalIdentityAssetReference",
@@ -38422,7 +38655,7 @@
                     "com.apple.asset.credential.acme"
                   ],
                   "presence": "optional",
-                  "content": "The identifier of an asset declaration that contains the identity to use as the Terminal identity of the Access Key. The Access Key needs to trust the identity. Required if `UserCreation.AuthenticationMethods` includes `AccessKey`."
+                  "content": "The identifier of an asset declaration that contains the identity to use as the Terminal identity of the Access Key. The Access Key needs to trust the identity. Required if `UserCreation.NewUserAuthenticationMethods` includes `AccessKey`."
                 },
                 {
                   "key": "ReaderIssuerCertificateAssetReference",
@@ -38432,7 +38665,7 @@
                     "com.apple.asset.credential.certificate"
                   ],
                   "presence": "optional",
-                  "content": "The identifier of an asset declaration that contains the certificate for the issuer certificate of the `Terminal` identity of the access key. Other specifications refer to the key as the \"Reader CA Public Key\". The key must be an elliptic curve key. Required if `UserCreation.AuthenticationMethods` includes `AccessKey`. The issuer of the Terminal identity of the access key needs to match this certificate, otherwise the device fails the authentication."
+                  "content": "The identifier of an asset declaration that contains the certificate for the issuer certificate of the `Terminal` identity of the access key. Other specifications refer to the key as the \"Reader CA Public Key\". The key must be an elliptic curve key. Required if `UserCreation.NewUserAuthenticationMethods` includes `AccessKey`. The issuer of the Terminal identity of the access key needs to match this certificate, otherwise the device fails the authentication."
                 },
                 {
                   "key": "AllowExpressMode",
@@ -38456,7 +38689,7 @@
                   "title": "FileVault",
                   "type": "<array>",
                   "presence": "optional",
-                  "content": "The policy to apply when using Platform SSO at FileVault unlock on a Mac with Apple silicon.\n\n* `AttemptAuthentication`: The device attempts Platform SSO authentication before proceeding. If offline, unlock continues if the local account password matches. If online and the credential is incorrect, then the device requires a successful Platform SSO authentication is required, even if taken offline. Only use when `AuthenticationMethod` is `Password`.\n* `RequireAuthentication`: The device requires Platform SSO authentication before proceeding. If the device is offline and `AllowOfflineGracePeriod` is enabled, then the device uses the offline `OfflineGracePeriod` to determine if the user can proceed or not. If online and the credential is incorrect, then the device requires a valid Platform SSO authentication to proceed, regardless of the `OfflineGracePeriod`. If the account isn't registered for Platform SSO and `AllowAuthenticationGracePeriod` is enabled, then the device uses `AuthenticationGracePeriod` to determine if the user can proceed or not. Only use when `AuthenticationMethod` is `Password`.\n* `AllowOfflineGracePeriod`: The device allows the use of the `OfflineGracePeriod`. If `AllowOfflineGracePeriod` isn't set, then the device denies offline access. Only use when `AuthenticationMethod` is `Password` and `RequireAuthentication` is enabled, or `AuthenticationMethod` is `OpenID`.\n* `AllowAuthenticationGracePeriod`: The device allows the use of the `AuthenticationGracePeriod` for other local accounts when `RequireAuthentication` is enabled. The `AuthenticationGracePeriod` starts when any of the policies are updated. If `AllowAuthenticationGracePeriod` isn't set, then the device denies unregistered account access. Only use when `AuthenticationMethod` is `Password`.\n* `RequireTouchID`: The device requires the use of Touch ID (and not Apple Watch) for FileVault unlock. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.\n* `RequireTouchIDOrWatch`: The device requires the use of Touch ID or Apple Watch for FileVault unlock. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.\n* `AllowOpenIDForTouchIDFallback`: The device allows web login as a fallback if Touch ID fails or isn't available. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.",
+                  "content": "The policy to apply when using Platform SSO at FileVault unlock on a Mac with Apple silicon.\n\n* `AttemptAuthentication`: The device attempts Platform SSO authentication before proceeding. If offline, unlock continues if the local account password matches. If online and the credential is incorrect, then the device requires a successful Platform SSO authentication is required, even if taken offline. Only use when `AuthenticationMethod` is `Password`.\n* `RequireAuthentication`: The device requires Platform SSO authentication before proceeding. If the device is offline and `AllowOfflineGracePeriod` is enabled, then the device uses the offline `OfflineGracePeriod` to determine if the user can proceed or not. If online and the credential is incorrect, then the device requires a valid Platform SSO authentication to proceed, regardless of the `OfflineGracePeriod`. If the account isn't registered for Platform SSO and `AllowAuthenticationGracePeriod` is enabled, then the device uses `AuthenticationGracePeriod` to determine if the user can proceed or not. Only use when `AuthenticationMethod` is `Password`.\n* `AllowOfflineGracePeriod`: The device allows the use of the `OfflineGracePeriod`. If `AllowOfflineGracePeriod` isn't set, then the device denies offline access. Only use when `AuthenticationMethod` is `Password` and `RequireAuthentication` is enabled, or `AuthenticationMethod` is `OpenID`.\n* `AllowAuthenticationGracePeriod`: The device allows the use of the `AuthenticationGracePeriod` for other local accounts when `RequireAuthentication` is enabled. The `AuthenticationGracePeriod` starts when any of the policies are updated. If `AllowAuthenticationGracePeriod` isn't set, then the device denies unregistered account access. Only use when `AuthenticationMethod` is `Password`.\n* `RequireTouchID`: The device requires the use of Touch ID (and not Apple Watch) for FileVault unlock. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey` and `UseSharedDeviceKeys` is `true`.\n* `RequireTouchIDOrWatch`: The device requires the use of Touch ID or Apple Watch for FileVault unlock. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey` and `UseSharedDeviceKeys` is `true`.\n* `AllowOpenIDForTouchIDFallback`: The device allows web login as a fallback if Touch ID fails or isn't available. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.",
                   "subkeys": [
                     {
                       "key": "policy",
@@ -38480,7 +38713,7 @@
                   "title": "Login",
                   "type": "<array>",
                   "presence": "optional",
-                  "content": "The policy to apply when using Platform SSO at the Login Window.\n\n* `AttemptAuthentication`: The device attempts Platform SSO authentication before proceeding. If offline, login continues if the local account password matches. If online and the credential is incorrect, then the device requires a successful Platform SSO authentication to proceed, even if taken offline. Only use when `AuthenticationMethod` is `Password`.\n* `RequireAuthentication`: The device requires Platform SSO authentication before proceeding. If the device is offline and `AllowOfflineGracePeriod` is enabled, then the device uses the offline `OfflineGracePeriod` to determine if the user can proceed or not. If online and the credential is incorrect, then the device requires a valid Platform SSO authentication to proceed, regardless of the `OfflineGracePeriod`. If the account isn't registered for Platform SSO and `AllowAuthenticationGracePeriod` is enabled, then the device uses the `AuthenticationGracePeriod` to determine if the user can proceed or not. Only use when `AuthenticationMethod` is `Password`.\n* `AllowOfflineGracePeriod`: The device allows the use of the `OfflineGracePeriod`. If `AllowOfflineGracePeriod` isn't set, then the device denies offline access. Only use when `AuthenticationMethod` is `Password` and `RequireAuthentication` is enabled, or `AuthenticationMethod` is `OpenID`.\n* `AllowAuthenticationGracePeriod`: The device allows the use of the `AuthenticationGracePeriod` for other local accounts when `RequireAuthentication` is enabled. The `AuthenticationGracePeriod` starts when any of the policies have been updated. If `AllowAuthenticationGracePeriod` isn't set, then the device denies unregistered account access. Only use when `AuthenticationMethod` is `Password`.\n* `RequireTouchID`: The device requires the use of Touch ID (and not Apple Watch) for login. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.\n* `RequireTouchIDOrWatch`: The device requires the use of Touch ID or Apple Watch for login. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.\n* `AllowOpenIDForTouchIDFallback`: The device allows web login as fallback if Touch ID fails or isn't available. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.",
+                  "content": "The policy to apply when using Platform SSO at the Login Window.\n\n* `AttemptAuthentication`: The device attempts Platform SSO authentication before proceeding. If offline, login continues if the local account password matches. If online and the credential is incorrect, then the device requires a successful Platform SSO authentication to proceed, even if taken offline. Only use when `AuthenticationMethod` is `Password`.\n* `RequireAuthentication`: The device requires Platform SSO authentication before proceeding. If the device is offline and `AllowOfflineGracePeriod` is enabled, then the device uses the offline `OfflineGracePeriod` to determine if the user can proceed or not. If online and the credential is incorrect, then the device requires a valid Platform SSO authentication to proceed, regardless of the `OfflineGracePeriod`. If the account isn't registered for Platform SSO and `AllowAuthenticationGracePeriod` is enabled, then the device uses the `AuthenticationGracePeriod` to determine if the user can proceed or not. Only use when `AuthenticationMethod` is `Password`.\n* `AllowOfflineGracePeriod`: The device allows the use of the `OfflineGracePeriod`. If `AllowOfflineGracePeriod` isn't set, then the device denies offline access. Only use when `AuthenticationMethod` is `Password` and `RequireAuthentication` is enabled, or `AuthenticationMethod` is `OpenID`.\n* `AllowAuthenticationGracePeriod`: The device allows the use of the `AuthenticationGracePeriod` for other local accounts when `RequireAuthentication` is enabled. The `AuthenticationGracePeriod` starts when any of the policies have been updated. If `AllowAuthenticationGracePeriod` isn't set, then the device denies unregistered account access. Only use when `AuthenticationMethod` is `Password`.\n* `RequireTouchID`: The device requires the use of Touch ID (and not Apple Watch) for login. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey` and `UseSharedDeviceKeys` is `true`.\n* `RequireTouchIDOrWatch`: The device requires the use of Touch ID or Apple Watch for login. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey` and `UseSharedDeviceKeys` is `true`.\n* `AllowOpenIDForTouchIDFallback`: The device allows web login as fallback if Touch ID fails or isn't available. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.",
                   "subkeys": [
                     {
                       "key": "policy",
@@ -38504,7 +38737,7 @@
                   "title": "Unlock",
                   "type": "<array>",
                   "presence": "optional",
-                  "content": "The policy to apply when using Platform SSO at screensaver unlock.\n\n* `AttemptAuthentication`: The device attempts Platform SSO authentication before proceeding. If offline, unlock will continue if the local account password matches. If online and the credential is incorrect, then the device requires a successful Platform SSO authentication to proceed, even if taken offline. Only use when `AuthenticationMethod` is `Password`.\n* `RequireAuthentication`: The device requires Platform SSO authentication before proceeding. If the device is offline and `AllowOfflineGracePeriod` is enabled, then the offline `OfflineGracePeriod` is used to determine if the user can proceed or not. If online and the credential is incorrect, then the device requires a valid Platform SSO authentication to proceed regardless of the `OfflineGracePeriod`. If the account isn't registered for Platform SSO and `AllowAuthenticationGracePeriod` is enabled, then the device uses `AuthenticationGracePeriod` to determine if the user can proceed or not. Only use when `AuthenticationMethod` is `Password`.\n* `AllowOfflineGracePeriod`: The device allows the use of the `OfflineGracePeriod`. If `AllowOfflineGracePeriod` isn't set, then the device denies offline access. Only use when `AuthenticationMethod` is `Password` and `RequireAuthentication` is enabled, or `AuthenticationMethod` is `OpenID`.\n* `AllowAuthenticationGracePeriod`: The device allows the use of the `AuthenticationGracePeriod` for other local accounts when `RequireAuthentication` is enabled. The `AuthenticationGracePeriod` starts when any of the policies have been updated. If `AllowAuthenticationGracePeriod` isn't set, then the device denies the unregistered account access. Only use when `AuthenticationMethod` is `Password`.\n* `AllowTouchIDOrWatchForUnlock`: The device allows Touch ID or Apple Watch to unlock the screensaver instead of Platform SSO authentication when `RequireAuthentication` is enabled. Only use when `AuthenticationMethod` is `Password`.\n* `RequireTouchID`: The device requires the use of Touch ID (and not Apple Watch) for unlock. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.\n* `RequireTouchIDOrWatch`: The device requires the use of Touch ID or Apple Watch for unlock. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.\n* `AllowOpenIDForTouchIDFallback`: The device allows web login as fallback if Touch ID fails or isn't available. Only use when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.",
+                  "content": "The policy to apply when using Platform SSO at screensaver unlock.\n\n* `AttemptAuthentication`: The device attempts Platform SSO authentication before proceeding. If offline, unlock will continue if the local account password matches. If online and the credential is incorrect, then the device requires a successful Platform SSO authentication to proceed, even if taken offline. Only use when `AuthenticationMethod` is `Password`.\n* `RequireAuthentication`: The device requires Platform SSO authentication before proceeding. If the device is offline and `AllowOfflineGracePeriod` is enabled, then the offline `OfflineGracePeriod` is used to determine if the user can proceed or not. If online and the credential is incorrect, then the device requires a valid Platform SSO authentication to proceed regardless of the `OfflineGracePeriod`. If the account isn't registered for Platform SSO and `AllowAuthenticationGracePeriod` is enabled, then the device uses `AuthenticationGracePeriod` to determine if the user can proceed or not. Only use when `AuthenticationMethod` is `Password`.\n* `AllowOfflineGracePeriod`: The device allows the use of the `OfflineGracePeriod`. If `AllowOfflineGracePeriod` isn't set, then the device denies offline access. Only use when `AuthenticationMethod` is `Password` and `RequireAuthentication` is enabled, or `AuthenticationMethod` is `OpenID`.\n* `AllowAuthenticationGracePeriod`: The device allows the use of the `AuthenticationGracePeriod` for other local accounts when `RequireAuthentication` is enabled. The `AuthenticationGracePeriod` starts when any of the policies have been updated. If `AllowAuthenticationGracePeriod` isn't set, then the device denies the unregistered account access. Only use when `AuthenticationMethod` is `Password`.\n* `AllowTouchIDOrWatchForUnlock`: The device allows Touch ID or Apple Watch to unlock the screensaver instead of Platform SSO authentication when `RequireAuthentication` is enabled. Only use when `AuthenticationMethod` is `Password`.\n* `RequireTouchID`: The device requires the use of Touch ID (and not Apple Watch) for unlock. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey` and `UseSharedDeviceKeys` is `true`.\n* `RequireTouchIDOrWatch`: The device requires the use of Touch ID or Apple Watch for unlock. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey` and `UseSharedDeviceKeys` is `true`.\n* `AllowOpenIDForTouchIDFallback`: The device allows web login as fallback if Touch ID fails or isn't available. Use only when `AuthenticationMethod` is `Password` or `UserSecureEnclaveKey`.",
                   "subkeys": [
                     {
                       "key": "policy",
@@ -38523,6 +38756,18 @@
                       "content": "The policy to apply."
                     }
                   ]
+                },
+                {
+                  "key": "AlwaysUseLoginUI",
+                  "supportedOS": {
+                    "macOS": {
+                      "introduced": "27.2"
+                    }
+                  },
+                  "type": "<boolean>",
+                  "presence": "optional",
+                  "default": false,
+                  "content": "If `true`, the system uses the Platform SSO login UI at the Login Window, screensaver unlock, and FileVault unlock for every configuration that supports it.\nIf `false`, the system uses the Platform SSO login UI only when `AuthenticationMethod` is set to `OpenID`, or when `LoginPolicy`, `UnlockPolicy` or `FileVaultPolicy` are set to `RequireTouchID` or `RequireTouchIDOrWatch`."
                 },
                 {
                   "key": "OfflineGracePeriod",
@@ -38572,7 +38817,7 @@
                   "title": "URL allow list",
                   "type": "<array>",
                   "presence": "optional",
-                  "content": "The set of allowed hosts that the system can load in the PSSO web view. Required if `AuthenticationMethod` is set to `OpenID`, or `UserCreation.AuthenticationMethods` contains `OpenID`.",
+                  "content": "The set of allowed hosts that the system can load in the PSSO web view. Required if `AuthenticationMethod` is set to `OpenID`, or `UserCreation.NewUserAuthenticationMethods` contains `OpenID`.",
                   "subkeys": [
                     {
                       "key": "Hosts",
@@ -38591,8 +38836,33 @@
                   "content": "If `true`, the system detects the password during web authentication and synchronizes it to the local account password for the user."
                 }
               ]
+            },
+            {
+              "key": "AdditionalHTTPHeaders",
+              "supportedOS": {
+                "macOS": {
+                  "introduced": "27.2"
+                }
+              },
+              "type": "<dictionary>",
+              "presence": "optional",
+              "content": "A dictionary with keys and values that are strings. The keys are HTTP header names, and the values are HTTP header values. The device adds these headers to nonce, pre-authentication, login, key and key exchange requests for Platform SSO. The device limits the number of headers to 20, the length of the header name to 128 characters, and the length of the header value to 2048 characters.",
+              "subkeys": [
+                {
+                  "key": "ANY",
+                  "type": "<string>",
+                  "presence": "optional",
+                  "content": "Keys and values to pass as HTTP headers to the identity provider."
+                }
+              ]
             }
           ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "",
+          "content": "The device installs only one configuration with a `PlatformSSO` key present. The device rejects any additional configurations with a `PlatformSSO` key."
         }
       ],
       "examples": [
@@ -40047,7 +40317,7 @@
             "introduced": "n/a"
           }
         },
-        "apply": "multiple"
+        "apply": "single"
       },
       "payloadkeys": [
         {
@@ -40069,7 +40339,7 @@
           "title": "Provider composed identifier",
           "type": "<string>",
           "presence": "optional",
-          "content": "The identifier of the provider to use for this configuration. Useful for apps that contain more than one DNS proxy extension.\n\nIn iOS and visionOS, the identifier is a bundle ID, for example, \"com.example.app\".\n\nIn macOS, the identifier is a composed identifier. The format of the composed identifier is either \"Bundle-ID\" or \"Bundle-ID {Designated-Requirement}\". \"Bundle-ID\" is the bundle identifier string of the provider. \"Designated-Requirement\" is the designated requirement string the device uses to match the code signature of the provider. For example, \"com.example.app\" for the bundle ID format, or \"com.example.app {anchor apple generic}\" for the designated requirement format."
+          "content": "The identifier of the provider to use for this configuration. Useful for apps that contain more than one DNS proxy extension.\n\nIn iOS and visionOS, the identifier is a bundle ID, for example, \"com.example.app\".\n\nIn macOS, the identifier is a composed identifier. The format of the composed identifier is either \"Bundle-ID\" or \"Bundle-ID {Designated-Requirement}\". \"Bundle-ID\" is the bundle identifier string of the provider. \"Designated-Requirement\" is the designated requirement string the device uses to match the code signature of the provider. For example, \"com.example.app\" for the bundle ID format, or \"com.example.app {anchor apple generic}\" for the designated requirement format. The format of the designated requirement is defined in [Inside Code Signing Requirements](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements)."
         },
         {
           "key": "ProviderConfiguration",
@@ -40101,11 +40371,17 @@
       ],
       "examples": [
         {
-          "title": "Configuration example",
+          "title": "Configuration examples",
           "files": [
             {
-              "description": "This configuration sets up a DNS proxy using a Network Extension app.",
+              "tab": "DNS proxy in iOS and visionOS",
+              "description": "This configuration sets up a DNS proxy using a Network Extension app, identifying the provider by its bundle ID.",
               "file": "examples/declarative/declarations/configurations/network.dns-proxy/example1.json"
+            },
+            {
+              "tab": "DNS proxy in macOS",
+              "description": "This configuration sets up a DNS proxy using a Network Extension app, identifying the provider by its bundle ID and designated requirement.",
+              "file": "examples/declarative/declarations/configurations/network.dns-proxy/example2.json"
             }
           ]
         }
@@ -43196,7 +43472,7 @@
               "title": "Composed identifier",
               "type": "<string>",
               "presence": "optional",
-              "content": "If the `SubType` field contains the bundle identifier of an app that contains multiple VPN providers of the same type (app-proxy or packet-tunnel), then the system uses this field to choose which provider to use for this configuration. If the VPN provider is implemented as a System Extension, then this field is required.\n\nIn iOS, tvOS, and visionOS, the identifier is a bundle ID, for example, \"com.example.app\".\n\nIn macOS, the identifier is a composed identifier. The format of the composed identifier is either \"Bundle-ID\" or \"Bundle-ID {Designated-Requirement}\". \"Bundle-ID\" is the bundle identifier string of the provider. \"Designated-Requirement\" is the designated requirement string the device uses to match the code signature of the provider. For example, \"com.example.app\" for the bundle ID format, or \"com.example.app {anchor apple generic}\" for the designated requirement format."
+              "content": "If the `SubType` field contains the bundle identifier of an app that contains multiple VPN providers of the same type (app-proxy or packet-tunnel), then the system uses this field to choose which provider to use for this configuration. If the VPN provider is implemented as a System Extension, then this field is required.\n\nIn iOS, tvOS, and visionOS, the identifier is a bundle ID, for example, \"com.example.app\".\n\nIn macOS, the identifier is a composed identifier. The format of the composed identifier is either \"Bundle-ID\" or \"Bundle-ID {Designated-Requirement}\". \"Bundle-ID\" is the bundle identifier string of the provider. \"Designated-Requirement\" is the designated requirement string the device uses to match the code signature of the provider. For example, \"com.example.app\" for the bundle ID format, or \"com.example.app {anchor apple generic}\" for the designated requirement format. The format of the designated requirement is defined in [Inside Code Signing Requirements](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements)."
             }
           ]
         },
@@ -43691,13 +43967,18 @@
           "files": [
             {
               "tab": "Password",
-              "description": "This configuration sets up a VPN plugin using username and password credentials from an asset.",
+              "description": "This configuration sets up a VPN plugin using username and password credentials from an asset, identifying the provider by its bundle ID.",
               "file": "examples/declarative/declarations/configurations/network.vpn.vpn-plugin/example1.json"
             },
             {
               "tab": "Certificate",
               "description": "This configuration sets up a VPN plugin using a certificate identity asset for authentication.",
               "file": "examples/declarative/declarations/configurations/network.vpn.vpn-plugin/example2.json"
+            },
+            {
+              "tab": "Password in macOS with a designated requirement",
+              "description": "This configuration sets up a VPN plugin using username and password credentials from an asset, identifying the provider by its bundle ID and designated requirement.",
+              "file": "examples/declarative/declarations/configurations/network.vpn.vpn-plugin/example3.json"
             }
           ]
         }
@@ -45661,7 +45942,7 @@
       "notes": [
         {
           "title": "",
-          "content": "The device stores the service configurations files from this configuration in a tamper-proof location. Built-in services use these files to override their default configurations.\n\nThe `DataAssetReference` refers to a zip archive that contains configuration files for a specific service. When the device applies the configuration, it downloads the asset data and expands the archive into a service-specific location. If the device updates a configuration, it downloads the new asset data and expands the data to replace what it previously installed. If the device deactivates or removes the configuration, it removes the configuration files from the service-specific directory.\n\nAll files in the expanded archive are set to -r--r--r-- unix file permissions. Any links in the archive will be restricted to referencing files within the service-specific location.\n\nThe following built-in system services use managed configuration files:\n\n| ServiceType  | Manages |\n|---|---|\n| com.apple.sshd | /etc/ssh |\n| com.apple.sudo | /etc/sudoers |\n| com.apple.pam | /etc/pam.d |\n| com.apple.cups | /etc/cups |\n| com.apple.apache.httpd | /etc/apache2 |\n| com.apple.bash | /etc/profile |\n| com.apple.zsh | /etc/zprofile |\n| | /etc/zlogin |\n| | /etc/zlogout |\n| | /etc/zshenv |\n| | /etc/zshrc |\n| com.apple.cryptoTokenKit | /etc/SmartcardLogin.plist |\n| com.apple.authorization | /Library/Security/ |\n\nThe files in the zip archive need to mirror the folder structure and configuration files that the service expects to be present starting at the root of the file system. The service uses only the files the declaration provides and ignores the ones in its default directories.\n\nFor example, a configuration with `ServiceType`: `com.apple.sshd` configures sshd to use the files that the `DataAssetReference` provides, instead of the files located at /etc/ssh. The corresponding zip archive needs to contain:\n\n```\netc/\n└ ssh/\n  ├ moduli\n  ├ ssh_config\n  ├ ssh_config.d/\n  ├ sshd_config\n  └ sshd_config.d/\n    └ 100-macos.conf\n```\n\nYou can create an executable that uses service configuration files by calling the `mcf_service_path_for_service_type` method in the `libmanagedconfigurationfiles.dylib` system library. You pass in an identifier for your service type and the method returns the file system path for the directory that contains the corresponding service configuration files. Use those files to override the standard or default configuration the executable would otherwise use. See libmanagedconfigurationfiles.h in the macOS SDK for more detail.\n\n> Important:\n> The system reserves the `com.apple` prefix for built-in services."
+          "content": "The device stores the service configurations files from this configuration in a tamper-proof location. Built-in services use these files to override their default configurations.\n\nThe `DataAssetReference` refers to a zip archive that contains configuration files for a specific service. When the device applies the configuration, it downloads the asset data and expands the archive into a service-specific location. If the device updates a configuration, it downloads the new asset data and expands the data to replace what it previously installed. If the device deactivates or removes the configuration, it removes the configuration files from the service-specific directory.\n\nAll files in the expanded archive are set to -r--r--r-- unix file permissions. Any links in the archive will be restricted to referencing files within the service-specific location.\n\nThe following built-in system services use managed configuration files:\n\n| ServiceType  | Manages |\n|---|---|\n| com.apple.sshd | /etc/ssh |\n| com.apple.sudo | /etc/sudoers |\n| com.apple.pam | /etc/pam.d |\n| com.apple.cups | /etc/cups |\n| com.apple.apache.httpd | /etc/apache2 |\n| com.apple.bash | /etc/profile |\n| com.apple.zsh | /etc/zprofile |\n| | /etc/zlogin |\n| | /etc/zlogout |\n| | /etc/zshenv |\n| | /etc/zshrc |\n| com.apple.cryptoTokenKit | /etc/SmartcardLogin.plist |\n| com.apple.authorization | /Library/Security/ |\n| com.apple.smbclient | /etc/nsmb.conf |\n\nThe files in the zip archive need to mirror the folder structure and configuration files that the service expects to be present starting at the root of the file system. The service uses only the files the declaration provides and ignores the ones in its default directories.\n\nFor example, a configuration with `ServiceType`: `com.apple.sshd` configures sshd to use the files that the `DataAssetReference` provides, instead of the files located at /etc/ssh. The corresponding zip archive needs to contain:\n\n```\netc/\n└ ssh/\n  ├ moduli\n  ├ ssh_config\n  ├ ssh_config.d/\n  ├ sshd_config\n  └ sshd_config.d/\n    └ 100-macos.conf\n```\n\nYou can create an executable that uses service configuration files by calling the `mcf_service_path_for_service_type` method in the `libmanagedconfigurationfiles.dylib` system library. You pass in an identifier for your service type and the method returns the file system path for the directory that contains the corresponding service configuration files. Use those files to override the standard or default configuration the executable would otherwise use. See libmanagedconfigurationfiles.h in the macOS SDK for more detail.\n\n> Important:\n> The system reserves the `com.apple` prefix for built-in services."
         }
       ],
       "examples": [
@@ -45693,6 +45974,7 @@
             ],
             "sharedipad": {
               "allowed-scopes": [
+                "system",
                 "user"
               ]
             }
@@ -45742,6 +46024,13 @@
           "key": "Enabled",
           "title": "Enabled",
           "supportedOS": {
+            "iOS": {
+              "sharedipad": {
+                "allowed-scopes": [
+                  "user"
+                ]
+              }
+            },
             "watchOS": {
               "introduced": "n/a"
             }
@@ -45751,6 +46040,64 @@
           "default": true,
           "combinetype": "boolean-and",
           "content": "If `false`, disables Siri."
+        },
+        {
+          "key": "AllowAutomaticNotes",
+          "title": "Allow Automatic Siri Notes",
+          "supportedOS": {
+            "iOS": {
+              "introduced": "27.3",
+              "sharedipad": {
+                "allowed-scopes": []
+              }
+            },
+            "macOS": {
+              "introduced": "n/a"
+            },
+            "tvOS": {
+              "introduced": "n/a"
+            },
+            "visionOS": {
+              "introduced": "n/a"
+            },
+            "watchOS": {
+              "introduced": "n/a"
+            }
+          },
+          "type": "<boolean>",
+          "presence": "optional",
+          "default": true,
+          "combinetype": "boolean-and",
+          "content": "If `false`, disables Siri Automatic Notes on any Apple Watch paired with an iPhone.\n\n> Note:\n> The feature this restriction controls is only available in beta releases. The feature isn't available in the public 27.3 release."
+        },
+        {
+          "key": "AllowLiveRewind",
+          "title": "Allow Live Rewind",
+          "supportedOS": {
+            "iOS": {
+              "introduced": "27.3",
+              "sharedipad": {
+                "allowed-scopes": []
+              }
+            },
+            "macOS": {
+              "introduced": "n/a"
+            },
+            "tvOS": {
+              "introduced": "n/a"
+            },
+            "visionOS": {
+              "introduced": "n/a"
+            },
+            "watchOS": {
+              "introduced": "n/a"
+            }
+          },
+          "type": "<boolean>",
+          "presence": "optional",
+          "default": true,
+          "combinetype": "boolean-and",
+          "content": "If `false`, disables Siri Live Rewind on any Apple Watch paired with an iPhone.\n\n> Note:\n> The feature this restriction controls is only available in beta releases. The feature isn't available in the public 27.3 release."
         },
         {
           "key": "AllowSiriAI",
@@ -45785,6 +46132,13 @@
           "key": "AllowUserGeneratedContent",
           "title": "Allow user generated content",
           "supportedOS": {
+            "iOS": {
+              "sharedipad": {
+                "allowed-scopes": [
+                  "user"
+                ]
+              }
+            },
             "macOS": {
               "introduced": "n/a"
             },
@@ -45805,6 +46159,13 @@
           "key": "AllowWhileLocked",
           "title": "Allow while locked",
           "supportedOS": {
+            "iOS": {
+              "sharedipad": {
+                "allowed-scopes": [
+                  "user"
+                ]
+              }
+            },
             "macOS": {
               "introduced": "n/a"
             },
@@ -45825,6 +46186,13 @@
           "key": "ForceProfanityFilter",
           "title": "Force profanity filter",
           "supportedOS": {
+            "iOS": {
+              "sharedipad": {
+                "allowed-scopes": [
+                  "user"
+                ]
+              }
+            },
             "tvOS": {
               "introduced": "n/a"
             },
@@ -45846,7 +46214,12 @@
           "title": "Force reduce sensitive content",
           "supportedOS": {
             "iOS": {
-              "introduced": "27.0"
+              "introduced": "27.0",
+              "sharedipad": {
+                "allowed-scopes": [
+                  "user"
+                ]
+              }
             },
             "macOS": {
               "introduced": "27.0"
@@ -46748,7 +47121,7 @@
                   "title": "Data provider composed identifier",
                   "type": "<string>",
                   "presence": "optional",
-                  "content": "The data provider identifier. This string identifies the filter data provider when the filter starts running. Required when Enabled is true.\n\nIn iOS and visionOS, the identifier is a bundle ID, for example, \"com.example.app\".\n\nIn macOS, the identifier is a composed identifier. The format of the composed identifier is \"Bundle-ID {Designated-Requirement}\". \"Bundle-ID\" is the bundle identifier string of the provider. \"Designated-Requirement\" is the designated requirement string the device uses to match the code signature of the provider. For example, \"com.example.app {anchor apple generic}\"."
+                  "content": "The data provider identifier. This string identifies the filter data provider when the filter starts running. Required when Enabled is true.\n\nIn iOS and visionOS, the identifier is a bundle ID, for example, \"com.example.app\".\n\nIn macOS, the identifier is a composed identifier. The format of the composed identifier is \"Bundle-ID {Designated-Requirement}\". \"Bundle-ID\" is the bundle identifier string of the provider. \"Designated-Requirement\" is the designated requirement string the device uses to match the code signature of the provider. For example, \"com.example.app {anchor apple generic}\". The format of the designated requirement is defined in [Inside Code Signing Requirements](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements)."
                 }
               ]
             },
@@ -46779,7 +47152,7 @@
                   "title": "Packet provider composed identifier",
                   "type": "<string>",
                   "presence": "optional",
-                  "content": "The packet provider identifier. This string identifies the filter data provider when the filter starts running. Required when Enabled is true.\n\nThe identifier is a composed identifier. The format of the composed identifier is \"Bundle-ID {Designated-Requirement}\". \"Bundle-ID\" is the bundle identifier string of the provider. \"Designated-Requirement\" is the designated requirement string the device uses to match the code signature of the provider. For example, \"com.example.app {anchor apple generic}\"."
+                  "content": "The packet provider identifier. This string identifies the filter data provider when the filter starts running. Required when Enabled is true.\n\nThe identifier is a composed identifier. The format of the composed identifier is \"Bundle-ID {Designated-Requirement}\". \"Bundle-ID\" is the bundle identifier string of the provider. \"Designated-Requirement\" is the designated requirement string the device uses to match the code signature of the provider. For example, \"com.example.app {anchor apple generic}\". The format of the designated requirement is defined in [Inside Code Signing Requirements](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements)."
                 }
               ]
             },
@@ -46814,7 +47187,7 @@
                       "title": "Control provider composed identifier",
                       "type": "<string>",
                       "presence": "required",
-                      "content": "The URL filter control provider identifier. This string identifies the filter data provider when the filter starts running. Required when Enabled is true.\n\nIn iOS, the identifier is a bundle ID, for example, \"com.example.app\".\n\nIn macOS, the identifier is a composed identifier. The format of the composed identifier is \"Bundle-ID {Designated-Requirement}\". \"Bundle-ID\" is the bundle identifier string of the provider. \"Designated-Requirement\" is the designated requirement string the device uses to match the code signature of the provider. For example, \"com.example.app {anchor apple generic}\"."
+                      "content": "The URL filter control provider identifier. This string identifies the filter data provider when the filter starts running. Required when Enabled is true.\n\nIn iOS, the identifier is a bundle ID, for example, \"com.example.app\".\n\nIn macOS, the identifier is a composed identifier. The format of the composed identifier is \"Bundle-ID {Designated-Requirement}\". \"Bundle-ID\" is the bundle identifier string of the provider. \"Designated-Requirement\" is the designated requirement string the device uses to match the code signature of the provider. For example, \"com.example.app {anchor apple generic}\". The format of the designated requirement is defined in [Inside Code Signing Requirements](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements)."
                     },
                     {
                       "key": "PIR",
@@ -46877,11 +47250,17 @@
       ],
       "examples": [
         {
-          "title": "Configuration example",
+          "title": "Configuration examples",
           "files": [
             {
+              "tab": "Plugin bundle",
               "description": "This configuration sets up a web content filter using a Network Extension plugin bundle.",
               "file": "examples/declarative/declarations/configurations/network.webcontent-filter.plugin/example1.json"
+            },
+            {
+              "tab": "Socket filter in macOS",
+              "description": "This configuration enables socket filtering, identifying the data provider by its bundle ID and designated requirement.",
+              "file": "examples/declarative/declarations/configurations/network.webcontent-filter.plugin/example2.json"
             }
           ]
         }

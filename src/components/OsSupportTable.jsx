@@ -125,6 +125,9 @@ export function OsSupportTable({ payloadSupportedOS, payloadkeys }) {
   return (
     <div className="os-support-section">
       <div className="os-support-row">
+        <button className="os-details-btn" onClick={() => setExpanded(s => !s)}>
+          {expanded ? "▲" : "▼"}
+        </button>
         <span className="os-support-label">Platform:</span>
         <span className="os-support-chips">
           {supportedOSes.map(os => {
@@ -153,9 +156,6 @@ export function OsSupportTable({ payloadSupportedOS, payloadkeys }) {
             );
           })}
         </span>
-        <button className="os-details-btn" onClick={() => setExpanded(s => !s)}>
-          {expanded ? "▲" : "▼"}
-        </button>
       </div>
 
       {expanded && (

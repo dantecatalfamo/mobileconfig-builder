@@ -1,6 +1,14 @@
 import { useCallback, useState } from "react";
 import { FieldLabel } from "./FieldLabel";
-import { AnyEntries, FieldInput, keyCanUnset, keyIsSet, unsetKeyValue } from "./FormFields";
+import {
+  AnyEntries,
+  FieldInput,
+  anyMapSummary,
+  keyCanUnset,
+  keyIsSet,
+  unsetKeyValue,
+} from "./FormFields";
+import { keyFamilyBreakLabel } from "../lib/anyDictLabels";
 import { anyEntryKeys, anyRuleMet, keyExcluded } from "../lib/validation";
 import { OsSupportTable } from "./OsSupportTable";
 
@@ -47,8 +55,10 @@ export function ItemForm({
   const anyEntries = anyEntryKeys([], values, knownKeys);
   // Hidden keys (PFM pfm_hidden) stay out of the way until they hold a
   // value or are required; everything else follows the Hide-unused toggle.
+  // Empty optional dicts ({}) stay visible so Unset can collapse them.
   const isVisibleKey = k =>
     keyIsSet(k, values[k.key]) ||
+    keyCanUnset(k, values[k.key]) ||
     k.presence === "required" ||
     (showUnused && !k.hidden);
   // Segment groups (PFM pfm_segments): the first group claiming a key
@@ -83,49 +93,60 @@ export function ItemForm({
   const isSectionOpen = s =>
     groupOpen[s.gi] !== undefined ? groupOpen[s.gi] : sectionHasContent(s);
 
-  const renderKeyField = keyDef => {
+  const renderKeyField = (keyDef, prevKeyDef) => {
     const isMissing = errors.includes(keyDef.title || keyDef.key);
     const excluded = keyExcluded(keyDef, values, domain);
     const required =
       !excluded &&
       (keyDef.presence === "required" ||
         anyRuleMet(keyDef.conditionals, values, domain));
+    const breakLabel = keyFamilyBreakLabel(prevKeyDef?.key, keyDef.key);
+    const summary = anyMapSummary(keyDef, values[keyDef.key]);
     return (
-      <div
-        key={keyDef.key}
-        className={`field ${required ? "required-field" : ""} ${isMissing ? "field-missing" : ""} ${excluded ? "field-excluded" : ""}`}
-        style={
-          keyDef.indent ? { marginLeft: `${keyDef.indent * 28}px` } : undefined
-        }
-        data-tip={
-          excluded
-            ? "Excluded from the exported profile while its manifest condition is met. Change the related key to include it again."
-            : undefined
-        }
-      >
-        <FieldLabel
-          title={keyDef.title}
-          keyName={keyDef.key}
-          description={keyDef.content}
-          required={required}
-          supportedOS={keyDef.supportedOS}
-          payloadSupportedOS={payloadSupportedOS}
-          defaultVal={keyDef.default}
-          documentationUrl={keyDef.documentationUrl}
-          onUnset={
-            keyCanUnset(keyDef, values[keyDef.key])
-              ? () => handleUnset(keyDef)
+      <div key={keyDef.key}>
+        {breakLabel && (
+          <div className="field-family-break" role="separator">
+            <span className="field-family-break-label">{breakLabel}</span>
+          </div>
+        )}
+        <div
+          className={`field ${required ? "required-field" : ""} ${isMissing ? "field-missing" : ""} ${excluded ? "field-excluded" : ""}`}
+          style={
+            keyDef.indent
+              ? { marginLeft: `${keyDef.indent * 28}px` }
               : undefined
           }
-        />
-        <FieldInput
-          keyDef={keyDef}
-          value={values[keyDef.key]}
-          onChange={v => handleChange(keyDef.key, v)}
-          showErrors={showErrors}
-          payloadSupportedOS={payloadSupportedOS}
-          domain={domain}
-        />
+          data-tip={
+            excluded
+              ? "Excluded from the exported profile while its manifest condition is met. Change the related key to include it again."
+              : undefined
+          }
+        >
+          <FieldLabel
+            title={keyDef.title}
+            keyName={keyDef.key}
+            description={keyDef.content}
+            required={required}
+            supportedOS={keyDef.supportedOS}
+            payloadSupportedOS={payloadSupportedOS}
+            defaultVal={keyDef.default}
+            documentationUrl={keyDef.documentationUrl}
+            summary={summary || undefined}
+            onUnset={
+              keyCanUnset(keyDef, values[keyDef.key])
+                ? () => handleUnset(keyDef)
+                : undefined
+            }
+          />
+          <FieldInput
+            keyDef={keyDef}
+            value={values[keyDef.key]}
+            onChange={v => handleChange(keyDef.key, v)}
+            showErrors={showErrors}
+            payloadSupportedOS={payloadSupportedOS}
+            domain={domain}
+          />
+        </div>
       </div>
     );
   };
@@ -281,10 +302,14 @@ export function ItemForm({
                   <button
                     type="button"
                     className="key-group-header"
-                    onClick={() => setGroupOpen(o => ({ ...o, [s.gi]: !open }))}
+                    onClick={() =>
+                      setGroupOpen(o => ({ ...o, [s.gi]: !open }))
+                    }
                     data-tip="Show or hide this group of keys."
                   >
-                    <span className="key-group-arrow">{open ? "▼" : "▶"}</span>
+                    <span className="key-group-arrow">
+                      {open ? "▼" : "▶"}
+                    </span>
                     <span className="key-group-title">{s.title}</span>
                     {setCount > 0 && (
                       <span className="key-group-count">{setCount} set</span>
@@ -292,37 +317,41 @@ export function ItemForm({
                   </button>
                   {open && (
                     <div className="key-group-fields">
-                      {s.keys.map(renderKeyField)}
+                      {s.keys.map((k, i) =>
+                        renderKeyField(k, i > 0 ? s.keys[i - 1] : null),
+                      )}
                     </div>
                   )}
                 </div>
               );
             })}
-            {ungroupedKeys.map(renderKeyField)}
+            {ungroupedKeys.map((k, i) =>
+              renderKeyField(k, i > 0 ? ungroupedKeys[i - 1] : null),
+            )}
             {anyDef &&
               (anyEntries.length > 0 || (showUnused && !anyDef.hidden)) && (
                 <div className="field">
-                  <FieldLabel
-                    title={anyDef.title || "Additional keys"}
-                    description={anyDef.content}
-                    documentationUrl={anyDef.documentationUrl}
-                  />
-                  <AnyEntries
-                    anyDef={anyDef}
-                    knownKeys={knownKeys}
-                    value={values}
-                    onChange={onChange}
-                    showErrors={showErrors}
-                    payloadSupportedOS={payloadSupportedOS}
-                    domain={domain}
-                    missing={
-                      showErrors &&
-                      anyDef.presence === "required" &&
-                      !anyEntries.length
-                    }
-                  />
-                </div>
-              )}
+                <FieldLabel
+                  title={anyDef.title || "Additional keys"}
+                  description={anyDef.content}
+                  documentationUrl={anyDef.documentationUrl}
+                />
+                <AnyEntries
+                  anyDef={anyDef}
+                  knownKeys={knownKeys}
+                  value={values}
+                  onChange={onChange}
+                  showErrors={showErrors}
+                  payloadSupportedOS={payloadSupportedOS}
+                  domain={domain}
+                  missing={
+                    showErrors &&
+                    anyDef.presence === "required" &&
+                    !anyEntries.length
+                  }
+                />
+              </div>
+            )}
           </div>
         </>
       )}

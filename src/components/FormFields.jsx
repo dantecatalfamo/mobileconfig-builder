@@ -11,6 +11,17 @@ import { FieldLabel } from "./FieldLabel";
 import { isTyped } from "../lib/plistValue";
 import { isSecretKeyName } from "../lib/secrets";
 import { rangelistOptionLabel } from "../lib/rangelistLabels";
+import {
+  anyMapSummary,
+  defaultAnyKeyName,
+  humanizeSchemaNoun,
+  inferAnyEntryNoun,
+  inferAnyKeyLabel,
+  inferAnyStringValueLabel,
+  inferRangelistFromContent,
+} from "../lib/anyDictLabels";
+
+export { anyMapSummary };
 
 const TYPE_MAP = {
   "<string>": "text",
@@ -44,9 +55,7 @@ function SecretTextInput({
       type="button"
       className="reveal-btn"
       onClick={() => setRevealed(r => !r)}
-      data-tip={
-        revealed ? "Hide this secret value." : "Show this secret value."
-      }
+      data-tip={revealed ? "Hide this secret value." : "Show this secret value."}
       aria-pressed={revealed}
       aria-label={revealed ? "Hide value" : "Reveal value"}
     >
@@ -130,7 +139,6 @@ export function unsetKeyValue(values, keyDef) {
   else delete next[keyDef.key];
   return next;
 }
-
 
 /** Short label for a collapsed array-of-dict row (PPPC IdentityDict, etc.). */
 function dictItemSummary(item, itemSchema) {
@@ -334,11 +342,32 @@ export function ArrayField({
               </div>
             ) : item != null && typeof item === "object" ? (
               <ReadOnlyValue value={item} />
+            ) : itemSchema?.rangelist ? (
+              <select
+                value={item ?? ""}
+                onChange={e => update(i, e.target.value)}
+                aria-label={humanizeSchemaNoun(itemSchema, "Value")}
+              >
+                <option value="">— select —</option>
+                {itemSchema.rangelist.map(opt => {
+                  const raw = String(opt);
+                  const label = rangelistOptionLabel(itemSchema, opt);
+                  return (
+                    <option
+                      key={raw}
+                      value={raw}
+                      title={label !== raw ? raw : undefined}
+                    >
+                      {label}
+                    </option>
+                  );
+                })}
+              </select>
             ) : (
               <input
                 type="text"
                 value={item}
-                placeholder={itemSchema?.title || itemSchema?.key || "Value"}
+                placeholder={humanizeSchemaNoun(itemSchema, "Value")}
                 onChange={e => update(i, e.target.value)}
               />
             )}
@@ -353,7 +382,7 @@ export function ArrayField({
         ),
       )}
       <button className="add-btn" onClick={add}>
-        + Add {itemSchema?.title || itemSchema?.key || "item"}
+        + Add {humanizeSchemaNoun(itemSchema, "item")}
       </button>
     </div>
   );
@@ -417,6 +446,7 @@ export function DictField({
       })}
       {anyDef && (
         <AnyEntries
+          parentKeyDef={keyDef}
           anyDef={anyDef}
           knownKeys={named.map(sk => sk.key)}
           value={value}
@@ -444,7 +474,10 @@ function emptyValueFor(type) {
 
 // Editor for the arbitrarily-named entries a wildcard ANY sub-key allows:
 // each entry gets an editable key name and a value input typed from anyDef.
+// Dictionary maps like AllowedSystemExtensions (team ID → bundle IDs) get
+// explicit key/value labels inferred from Apple schema content.
 export function AnyEntries({
+  parentKeyDef,
   anyDef,
   knownKeys,
   value = {},
@@ -455,10 +488,47 @@ export function AnyEntries({
   missing,
 }) {
   const entries = anyEntryKeys([], value, knownKeys);
-  const noun = anyDef.title || "entry";
+  const keyLabel = inferAnyKeyLabel(parentKeyDef, anyDef);
+  const entryNoun = anyDef.title || inferAnyEntryNoun(keyLabel);
+  const isArrayValue = anyDef.type === "<array>";
+  const stringValueLabel =
+    anyDef.type === "<string>"
+      ? inferAnyStringValueLabel(parentKeyDef, anyDef)
+      : null;
+  const arrayChildNoun =
+    isArrayValue && Array.isArray(anyDef.subkeys) && anyDef.subkeys[0]
+      ? humanizeSchemaNoun(anyDef.subkeys[0], "item")
+      : null;
+  const valueKeyDef = (() => {
+    const base = {
+      ...anyDef,
+      key: anyDef.key,
+      title: undefined,
+      presence: "required",
+    };
+    if (anyDef.type === "<array>" && Array.isArray(anyDef.subkeys)) {
+      const softRange = inferRangelistFromContent(
+        parentKeyDef?.content,
+        anyDef?.content,
+      );
+      return {
+        ...base,
+        subkeys: anyDef.subkeys.map(sk => ({
+          ...sk,
+          title: humanizeSchemaNoun(sk, sk.title || sk.key || "item"),
+          rangelist:
+            sk.rangelist ||
+            (sk.type === "<string>" ? softRange : undefined) ||
+            undefined,
+        })),
+      };
+    }
+    return base;
+  })();
   const rename = (from, to) => {
     if (to === from || !isSafePlistKey(to)) return;
-    if (hasOwn(value, to) || knownKeys.includes(to)) return;
+    if (hasOwn(value, to) || knownKeys.includes(to))
+      return;
     onChange(
       Object.fromEntries(
         Object.entries(value).map(([k, v]) => [k === from ? to : k, v]),
@@ -471,24 +541,28 @@ export function AnyEntries({
     onChange(next);
   };
   const add = () => {
-    let name = "key";
-    for (let i = 2; hasOwn(value, name) || knownKeys.includes(name); i++)
-      name = `key${i}`;
+    const name = defaultAnyKeyName(keyLabel, value, knownKeys);
     onChange({ ...value, [name]: emptyValueFor(anyDef.type) });
   };
   return (
     <div className={`any-entries ${missing ? "field-missing" : ""}`}>
       {entries.map((k, i) => (
-        <div key={i} className="any-entry">
+        <div
+          key={i}
+          className={`any-entry${isArrayValue ? " any-entry--map" : ""}`}
+        >
           <div className="any-entry-head">
-            <input
-              className="any-key-input"
-              type="text"
-              value={k}
-              placeholder="Key"
-              aria-label="Key name"
-              onChange={e => rename(k, e.target.value)}
-            />
+            <label className="any-key-wrap">
+              <span className="any-key-label">{keyLabel}</span>
+              <input
+                className="any-key-input"
+                type="text"
+                value={k}
+                placeholder={keyLabel}
+                aria-label={keyLabel}
+                onChange={e => rename(k, e.target.value)}
+              />
+            </label>
             <button
               className="rm-btn"
               onClick={() => remove(k)}
@@ -497,18 +571,31 @@ export function AnyEntries({
               ×
             </button>
           </div>
-          <FieldInput
-            keyDef={{ ...anyDef, key: k, title: k, presence: "required" }}
-            value={value[k]}
-            onChange={v => onChange({ ...value, [k]: v })}
-            showErrors={showErrors}
-            payloadSupportedOS={payloadSupportedOS}
-            domain={domain}
-          />
+          <div
+            className={`any-entry-value${isArrayValue ? " any-entry-children" : ""}`}
+          >
+            {stringValueLabel && (
+              <span className="any-value-label">{stringValueLabel}</span>
+            )}
+            {isArrayValue && arrayChildNoun && (
+              <span className="any-value-label any-children-label">
+                {arrayChildNoun}
+                {Array.isArray(value[k]) && value[k].length !== 1 ? "s" : ""}
+              </span>
+            )}
+            <FieldInput
+              keyDef={{ ...valueKeyDef, key: k }}
+              value={value[k]}
+              onChange={v => onChange({ ...value, [k]: v })}
+              showErrors={showErrors}
+              payloadSupportedOS={payloadSupportedOS}
+              domain={domain}
+            />
+          </div>
         </div>
       ))}
       <button className="add-btn" onClick={add}>
-        + Add {noun}
+        + Add {entryNoun}
       </button>
     </div>
   );
@@ -606,36 +693,34 @@ export function FieldInput({
   if (inputType === "dict") {
     if (keyDef.presence !== "required" && value == null)
       return (
-        <button className="add-btn" onClick={() => onChange({})}>
-          + Add {keyDef.title || keyDef.key}
+        <button
+          className="add-btn add-btn--section"
+          onClick={() => onChange({})}
+        >
+          + Add {keyDef.title || humanizeSchemaNoun(keyDef, keyDef.key)}
         </button>
       );
+    // Optional dicts are cleared via FieldLabel Unset — no orphan Remove.
     return (
-      <div className="dict-with-remove">
-        <DictField
-          keyDef={keyDef}
-          value={value ?? {}}
-          onChange={onChange}
-          showErrors={showErrors}
-          payloadSupportedOS={payloadSupportedOS}
-          domain={domain}
-        />
-        {keyDef.presence !== "required" && (
-          <button
-            className="rm-dict-btn"
-            onClick={() => onChange(undefined)}
-            data-tip="Remove this optional dictionary value."
-          >
-            Remove
-          </button>
-        )}
-      </div>
+      <DictField
+        keyDef={keyDef}
+        value={value ?? {}}
+        onChange={onChange}
+        showErrors={showErrors}
+        payloadSupportedOS={payloadSupportedOS}
+        domain={domain}
+      />
     );
   }
   if (inputType === "textarea" || type === "<data>") {
     if (isSecretKey(keyDef))
       return (
-        <SecretTextInput multiline value={value} onChange={onChange} rows={3} />
+        <SecretTextInput
+          multiline
+          value={value}
+          onChange={onChange}
+          rows={3}
+        />
       );
     return (
       <textarea

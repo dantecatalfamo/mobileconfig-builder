@@ -622,6 +622,18 @@ textarea {
 .add-btn:hover {
   background: var(--accent-dim);
 }
+/* Quiet section-level create (empty optional dicts) vs in-card Add */
+.add-btn--section {
+  color: var(--text3);
+  border-color: var(--border);
+  font-size: 11px;
+  padding: 2px 8px;
+}
+.add-btn--section:hover {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: var(--accent-dim);
+}
 
 /*  Dict field  */
 .dict-field {
@@ -647,23 +659,106 @@ textarea {
 .any-entries {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 .any-entry {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-left: 10px;
-  border-left: 2px solid var(--border2);
+  gap: 8px;
+  padding: 10px 10px 10px 12px;
+  border-left: 2px solid var(--accent);
+  background: var(--surface2, var(--bg));
+  border-radius: 0 var(--radius) var(--radius) 0;
 }
 .any-entry-head {
   display: flex;
   gap: 6px;
   align-items: flex-start;
 }
-.any-key-input {
+.any-key-wrap {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+  font-weight: normal;
+  margin: 0;
+  text-align: left;
+}
+/* Override `.field label { align-items: center }` which centers column children */
+.field label.any-key-wrap {
+  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.any-key-label,
+.any-value-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text3);
+  text-transform: none;
+  text-align: left;
+}
+.any-key-input {
+  width: 100%;
   font-family: var(--font-mono);
+}
+.any-entry-value {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+/* Team ID → [bundle IDs]: nest the value list under the key */
+.any-entry--map .any-entry-children {
+  margin-left: 14px;
+  padding: 6px 0 0 12px;
+  border-left: 2px solid var(--border2);
+  gap: 6px;
+}
+.any-entry--map .any-entry-children .array-field {
+  gap: 6px;
+}
+.any-entry--map .any-entry-children .add-btn {
+  align-self: flex-start;
+}
+.any-entry--map {
+  padding: 8px 8px 8px 10px;
+  gap: 6px;
+}
+
+/* Soft divider between Allowed / Removable / Non-removable families */
+.field-family-break {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 6px;
+  color: var(--text3);
+}
+.field-family-break::before,
+.field-family-break::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
+.field-family-break-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.key-summary {
+  font-size: 10px;
+  color: var(--accent);
+  background: var(--accent-dim, rgba(59, 130, 246, 0.12));
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 0 5px;
+  white-space: nowrap;
 }
 .any-entries.field-missing > .add-btn {
   border-color: var(--red);
@@ -687,16 +782,10 @@ textarea {
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-.dict-with-remove {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 /* Shared base for text-style destructive buttons */
-.rm-payload-btn,
-.rm-dict-btn {
+.rm-payload-btn {
   align-self: flex-start;
+  flex-shrink: 0;
   font-size: 12px;
   color: var(--text3);
   background: none;
@@ -707,11 +796,7 @@ textarea {
   transition: var(--transition);
   white-space: nowrap;
 }
-.rm-payload-btn {
-  flex-shrink: 0;
-}
-.rm-payload-btn:hover,
-.rm-dict-btn:hover {
+.rm-payload-btn:hover {
   border-color: var(--red);
   color: var(--red);
 }

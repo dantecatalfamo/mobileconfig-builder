@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { displayFieldTitle } from "../lib/anyDictLabels";
 
 const OS_SHORT = {
   iOS: "iOS",
@@ -96,15 +97,22 @@ export function FieldLabel({
   defaultVal,
   documentationUrl,
   onUnset,
+  summary,
 }) {
   const [show, setShow] = useState(false);
+  const label = displayFieldTitle(title, keyName);
   return (
     <div className="field-label">
       <span className="field-name">
-        {title || keyName}
+        {label}
         {required && <span className="required">*</span>}
       </span>
       <span className="key-code">{keyName}</span>
+      {summary && (
+        <span className="key-summary" title={summary}>
+          {summary}
+        </span>
+      )}
       <OsBadges supportedOS={supportedOS} />
       <DefaultBadge defaultVal={defaultVal} />
       <SupervisedBadge supportedOS={supportedOS} />
@@ -128,7 +136,7 @@ export function FieldLabel({
           target="_blank"
           rel="noopener noreferrer"
           title="Documentation"
-          aria-label={`Documentation for ${title || keyName}`}
+          aria-label={`Documentation for ${label}`}
         >
           ↗
         </a>

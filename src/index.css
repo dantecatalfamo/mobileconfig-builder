@@ -172,6 +172,32 @@ body {
   padding: 12px 24px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
+.import-busy-overlay {
+  border-style: solid;
+  pointer-events: auto;
+  cursor: wait;
+  background: rgba(0, 0, 0, 0.35);
+}
+.import-busy-overlay .import-drop-message {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.import-busy-overlay .import-drop-message::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(var(--accent-rgb), 0.25);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: import-busy-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes import-busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 .import-warnings {
   background: rgba(210, 153, 34, 0.08);
@@ -391,6 +417,48 @@ body {
   color: var(--accent);
 }
 
+/* Success/info import summary — neutral/green, not the amber warning box */
+.import-warnings--info {
+  background: rgba(var(--green-rgb), 0.08);
+  border-color: rgba(var(--green-rgb), 0.4);
+}
+.import-warnings--info .import-warnings-title {
+  color: var(--green);
+}
+
+.field-doc-link {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text3);
+  text-decoration: none;
+  padding: 2px 3px;
+}
+.field-doc-link:hover {
+  color: var(--accent);
+}
+.payload-doc-link {
+  color: var(--accent);
+  white-space: nowrap;
+}
+.payload-doc-link:hover {
+  text-decoration: underline;
+}
+.unset-btn {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text3);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1px 7px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.unset-btn:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
 .field-desc {
   width: 100%;
   font-size: 11px;
@@ -407,6 +475,7 @@ body {
 input[type="text"],
 input[type="number"],
 input[type="date"],
+input[type="password"],
 select,
 textarea {
   width: 100%;
@@ -424,6 +493,38 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent);
+}
+.secret-field {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  width: 100%;
+}
+.secret-field input,
+.secret-field textarea {
+  flex: 1;
+  min-width: 0;
+}
+.secret-field textarea.secret-masked {
+  -webkit-text-security: disc;
+}
+.reveal-btn {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface3);
+  color: var(--text2);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.reveal-btn:hover,
+.reveal-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 input::placeholder,
 textarea::placeholder {
@@ -521,6 +622,18 @@ textarea {
 .add-btn:hover {
   background: var(--accent-dim);
 }
+/* Quiet section-level create (empty optional dicts) vs in-card Add */
+.add-btn--section {
+  color: var(--text3);
+  border-color: var(--border);
+  font-size: 11px;
+  padding: 2px 8px;
+}
+.add-btn--section:hover {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: var(--accent-dim);
+}
 
 /*  Dict field  */
 .dict-field {
@@ -546,23 +659,106 @@ textarea {
 .any-entries {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 .any-entry {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-left: 10px;
-  border-left: 2px solid var(--border2);
+  gap: 8px;
+  padding: 10px 10px 10px 12px;
+  border-left: 2px solid var(--accent);
+  background: var(--surface2, var(--bg));
+  border-radius: 0 var(--radius) var(--radius) 0;
 }
 .any-entry-head {
   display: flex;
   gap: 6px;
   align-items: flex-start;
 }
-.any-key-input {
+.any-key-wrap {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+  font-weight: normal;
+  margin: 0;
+  text-align: left;
+}
+/* Override `.field label { align-items: center }` which centers column children */
+.field label.any-key-wrap {
+  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.any-key-label,
+.any-value-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text3);
+  text-transform: none;
+  text-align: left;
+}
+.any-key-input {
+  width: 100%;
   font-family: var(--font-mono);
+}
+.any-entry-value {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+/* Team ID → [bundle IDs]: nest the value list under the key */
+.any-entry--map .any-entry-children {
+  margin-left: 14px;
+  padding: 6px 0 0 12px;
+  border-left: 2px solid var(--border2);
+  gap: 6px;
+}
+.any-entry--map .any-entry-children .array-field {
+  gap: 6px;
+}
+.any-entry--map .any-entry-children .add-btn {
+  align-self: flex-start;
+}
+.any-entry--map {
+  padding: 8px 8px 8px 10px;
+  gap: 6px;
+}
+
+/* Soft divider between Allowed / Removable / Non-removable families */
+.field-family-break {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 6px;
+  color: var(--text3);
+}
+.field-family-break::before,
+.field-family-break::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
+.field-family-break-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.key-summary {
+  font-size: 10px;
+  color: var(--accent);
+  background: var(--accent-dim, rgba(59, 130, 246, 0.12));
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 0 5px;
+  white-space: nowrap;
 }
 .any-entries.field-missing > .add-btn {
   border-color: var(--red);
@@ -586,16 +782,10 @@ textarea {
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-.dict-with-remove {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 /* Shared base for text-style destructive buttons */
-.rm-payload-btn,
-.rm-dict-btn {
+.rm-payload-btn {
   align-self: flex-start;
+  flex-shrink: 0;
   font-size: 12px;
   color: var(--text3);
   background: none;
@@ -606,13 +796,48 @@ textarea {
   transition: var(--transition);
   white-space: nowrap;
 }
-.rm-payload-btn {
-  flex-shrink: 0;
-}
-.rm-payload-btn:hover,
-.rm-dict-btn:hover {
+.rm-payload-btn:hover {
   border-color: var(--red);
   color: var(--red);
+}
+
+.show-unused-btn {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text3);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.show-unused-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* JS-driven tooltip element (see src/lib/tooltip.js). Native title
+   tooltips are unreliable, and pure-CSS :hover/:focus tips stick
+   after clicks. */
+#builder-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2000;
+  display: none;
+  max-width: 280px;
+  padding: 6px 8px;
+  background: #1f2430;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.35;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
 }
 
 /*  Payloads section  */
@@ -748,7 +973,6 @@ textarea {
   border: none;
   cursor: pointer;
   padding: 0 4px;
-  margin-left: auto;
   opacity: 0.6;
 }
 .os-details-btn:hover {
@@ -825,6 +1049,52 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/*  PFM segment groups (collapsible key sections)  */
+.key-group {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.key-group-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 2px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+}
+.key-group-arrow {
+  font-size: 9px;
+  color: var(--text2);
+  opacity: 0.6;
+}
+.key-group-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+}
+.key-group-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.field-excluded {
+  opacity: 0.5;
 }
 .no-keys {
   font-size: 12px;
@@ -969,6 +1239,10 @@ textarea {
   border-color: var(--accent);
   color: var(--accent);
 }
+.preview-actions button.preview-secrets-on {
+  border-color: var(--orange);
+  color: var(--orange);
+}
 .download-btn {
   border-color: var(--green) !important;
   color: var(--green) !important;
@@ -988,12 +1262,68 @@ textarea {
   white-space: pre;
 }
 
+.array-item-dict {
+  width: 100%;
+}
 .array-dict-item {
   flex: 1;
   border: 1px solid var(--border2);
   border-radius: var(--radius);
   background: var(--bg);
   padding: 10px;
+  min-width: 0;
+}
+.array-dict-item.is-collapsed {
+  padding: 0;
+}
+.array-dict-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+}
+.array-dict-item:not(.is-collapsed) .array-dict-header {
+  margin: -10px -10px 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border2);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface3);
+}
+.array-dict-header:hover {
+  background: var(--surface3);
+}
+.array-dict-collapse-arrow {
+  color: var(--text2);
+  font-size: 10px;
+  width: 12px;
+  flex-shrink: 0;
+}
+.array-dict-summary {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow: hidden;
+}
+.array-dict-summary-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  flex-shrink: 0;
+}
+.array-dict-summary-detail {
+  font-size: 12px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.array-dict-body {
+  min-width: 0;
 }
 
 /*  Download button (header)  */
@@ -1418,4 +1748,37 @@ textarea {
     left: 8px;
     right: 8px;
   }
+}
+
+/* Picker group headers (Apple first, then third-party) */
+.picker-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 14px 5px;
+  margin-top: 6px;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--text2);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.picker-group:first-child {
+  border-top: none;
+  margin-top: 0;
+}
+.picker-group-arrow {
+  font-size: 9px;
+}
+.picker-group-count {
+  margin-left: auto;
+  color: var(--text3);
+  letter-spacing: normal;
 }

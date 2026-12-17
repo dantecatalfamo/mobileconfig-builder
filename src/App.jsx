@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MDMMode } from "./components/MDMMode";
 import { DeclarativeMode } from "./components/DeclarativeMode";
 import schemasData from "./schemas.json";
+import { initTooltips } from "./lib/tooltip";
 
 export default function App() {
   const [mode, setMode] = useState("mdm");
+
+  useEffect(() => {
+    initTooltips();
+  }, []);
 
   return (
     <div className="app">
@@ -20,12 +25,14 @@ export default function App() {
             <button
               className={`mode-btn ${mode === "mdm" ? "active" : ""}`}
               onClick={() => setMode("mdm")}
+              data-tip="Classic configuration profiles built from per-payload forms, exported as .mobileconfig."
             >
               MDM Profiles
             </button>
             <button
               className={`mode-btn ${mode === "declarative" ? "active" : ""}`}
               onClick={() => setMode("declarative")}
+              data-tip="Declarative Device Management declarations exported as JSON, no profile payloads."
             >
               Declarative
             </button>

@@ -1,7 +1,11 @@
 import { isTyped } from "./plistValue";
+import { keyExcluded } from "./validation";
+import { hasOwn, identityString } from "./parse";
 
 function escapeXml(s) {
+  // Strip XML 1.0 illegal control chars (keep tab/LF/CR), then escape markup.
   return String(s)
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -62,14 +66,15 @@ function resolveType(value, keyDef) {
 
 // Schema for a dict entry: the named sub-key, else the wildcard ANY sub-key.
 function schemaLookup(subkeyDefs = []) {
-  const byKey = Object.fromEntries(
-    (subkeyDefs || []).filter(s => s.key).map(s => [s.key, s]),
-  );
+  const byKey = Object.create(null);
+  for (const s of subkeyDefs || []) {
+    if (s.key) byKey[s.key] = s;
+  }
   const anyDef = byKey.ANY;
-  return key => (key !== "ANY" && byKey[key]) || anyDef;
+  return key => (key !== "ANY" && hasOwn(byKey, key) && byKey[key]) || anyDef;
 }
 
-function valueToPlistLines(value, type, depth, subkeys = []) {
+function valueToPlistLines(value, type, depth, subkeys = [], domain) {
   const pad = ind(depth);
   if (value === undefined || value === null || value === "") return [];
   if (type === "<boolean>") {
@@ -100,6 +105,7 @@ function valueToPlistLines(value, type, depth, subkeys = []) {
           resolveType(item, itemSchema),
           depth + 1,
           itemSchema?.subkeys || [],
+          domain,
         ),
       );
     }
@@ -110,7 +116,7 @@ function valueToPlistLines(value, type, depth, subkeys = []) {
     if (typeof value !== "object" || Array.isArray(value)) return [];
     return [
       `${pad}<dict>`,
-      ...entryLines(value, subkeys, depth + 1),
+      ...entryLines(value, subkeys, depth + 1, [], domain),
       `${pad}</dict>`,
     ];
   }
@@ -118,15 +124,17 @@ function valueToPlistLines(value, type, depth, subkeys = []) {
   return [`${pad}<string>${escapeXml(String(value))}</string>`];
 }
 
-// <key>/<value> lines for each entry of obj, skipping empty values and
-// optional values equal to their schema default.
-function entryLines(obj, subkeyDefs, depth, skipKeys = []) {
+// <key>/<value> lines for each entry of obj, skipping empty values,
+// optional values equal to their schema default, and keys whose PFM
+// exclusion rules currently fire (pfm_exclude / pfm_excluded).
+function entryLines(obj, subkeyDefs, depth, skipKeys = [], domain) {
   const lookup = schemaLookup(subkeyDefs);
   const lines = [];
   for (const [key, value] of Object.entries(obj)) {
     if (skipKeys.includes(key)) continue;
     if (value === undefined || value === null || value === "") continue;
     const sk = lookup(key);
+    if (sk && keyExcluded(sk, obj, domain)) continue;
     if (
       sk &&
       sk.default !== undefined &&
@@ -139,6 +147,7 @@ function entryLines(obj, subkeyDefs, depth, skipKeys = []) {
       resolveType(value, sk),
       depth,
       sk?.subkeys || [],
+      domain,
     );
     if (!vlines.length) continue;
     lines.push(`${ind(depth)}<key>${escapeXml(key)}</key>`, ...vlines);
@@ -147,7 +156,9 @@ function entryLines(obj, subkeyDefs, depth, skipKeys = []) {
 }
 
 export function generateMobileconfig(schemasData, profileMeta, payloadForms) {
-  const profileUUID = crypto.randomUUID().toUpperCase();
+  // Identities come from React state (assigned at add / import / first persist).
+  // Do not mint new UUIDs here — that churned PayloadUUID on every edit.
+  const profileUUID = identityString(profileMeta.uuid);
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
@@ -157,7 +168,8 @@ export function generateMobileconfig(schemasData, profileMeta, payloadForms) {
     "\t<array>",
   ];
   for (const form of payloadForms) {
-    const payloadUUID = crypto.randomUUID().toUpperCase();
+    const payloadUUID = identityString(form.payloadUUID);
+    const payloadIdentifier = identityString(form.payloadIdentifier);
     lines.push("\t\t<dict>");
     lines.push(
       "\t\t\t<key>PayloadType</key>",
@@ -166,11 +178,11 @@ export function generateMobileconfig(schemasData, profileMeta, payloadForms) {
     lines.push("\t\t\t<key>PayloadVersion</key>", "\t\t\t<integer>1</integer>");
     lines.push(
       "\t\t\t<key>PayloadUUID</key>",
-      `\t\t\t<string>${payloadUUID}</string>`,
+      `\t\t\t<string>${escapeXml(payloadUUID)}</string>`,
     );
     lines.push(
       "\t\t\t<key>PayloadIdentifier</key>",
-      `\t\t\t<string>${escapeXml(profileMeta.identifier)}.${escapeXml(form.payloadType)}</string>`,
+      `\t\t\t<string>${escapeXml(payloadIdentifier)}</string>`,
     );
     lines.push(
       ...entryLines(
@@ -178,15 +190,18 @@ export function generateMobileconfig(schemasData, profileMeta, payloadForms) {
         schemasData.profiles[form.profileId]?.payloadkeys,
         3,
         ["PayloadType", "PayloadVersion", "PayloadUUID", "PayloadIdentifier"],
+        form.profileId,
       ),
     );
     lines.push("\t\t</dict>");
   }
   lines.push("\t</array>");
-  lines.push(
-    "\t<key>PayloadDescription</key>",
-    `\t<string>${escapeXml(profileMeta.description)}</string>`,
-  );
+  if (profileMeta.description) {
+    lines.push(
+      "\t<key>PayloadDescription</key>",
+      `\t<string>${escapeXml(profileMeta.description)}</string>`,
+    );
+  }
   lines.push(
     "\t<key>PayloadDisplayName</key>",
     `\t<string>${escapeXml(profileMeta.displayName)}</string>`,
@@ -195,10 +210,12 @@ export function generateMobileconfig(schemasData, profileMeta, payloadForms) {
     "\t<key>PayloadIdentifier</key>",
     `\t<string>${escapeXml(profileMeta.identifier)}</string>`,
   );
-  lines.push(
-    "\t<key>PayloadOrganization</key>",
-    `\t<string>${escapeXml(profileMeta.organization)}</string>`,
-  );
+  if (profileMeta.organization) {
+    lines.push(
+      "\t<key>PayloadOrganization</key>",
+      `\t<string>${escapeXml(profileMeta.organization)}</string>`,
+    );
+  }
   lines.push(
     "\t<key>PayloadRemovalDisallowed</key>",
     `\t<${profileMeta.removalDisallowed ? "true" : "false"}/>`,
@@ -208,7 +225,10 @@ export function generateMobileconfig(schemasData, profileMeta, payloadForms) {
     `\t<string>${escapeXml(profileMeta.scope)}</string>`,
   );
   lines.push("\t<key>PayloadType</key>", "\t<string>Configuration</string>");
-  lines.push("\t<key>PayloadUUID</key>", `\t<string>${profileUUID}</string>`);
+  lines.push(
+    "\t<key>PayloadUUID</key>",
+    `\t<string>${escapeXml(profileUUID)}</string>`,
+  );
   lines.push("\t<key>PayloadVersion</key>", "\t<integer>1</integer>");
   lines.push("</dict>", "</plist>");
   return lines.join("\n");

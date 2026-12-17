@@ -1,7 +1,8 @@
-export function ImportWarnings({ warnings, onClose }) {
+export function ImportWarnings({ warnings, onClose, tone = "warning" }) {
   if (!warnings || !warnings.length) return null;
+  const info = tone === "info";
   return (
-    <div className="import-warnings">
+    <div className={`import-warnings${info ? " import-warnings--info" : ""}`}>
       <div className="import-warnings-header">
         <span className="import-warnings-title">
           Import notes ({warnings.length})
@@ -9,7 +10,9 @@ export function ImportWarnings({ warnings, onClose }) {
         <button
           className="import-warnings-close"
           onClick={onClose}
-          aria-label="Dismiss import warnings"
+          aria-label={
+            info ? "Dismiss import notice" : "Dismiss import warnings"
+          }
         >
           ×
         </button>

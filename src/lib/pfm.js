@@ -18,6 +18,7 @@
 //   pfm_require "always"          -> presence "required" (else "optional")
 //   pfm_default                   -> default
 //   pfm_range_list                -> rangelist
+//   pfm_range_list_titles         -> rangelistTitles (parallel labels)
 //   pfm_range_min / pfm_range_max -> range {min,max}
 //   pfm_format                    -> format
 //   pfm_<os>_min/_deprecated      -> supportedOS (per key)
@@ -484,7 +485,20 @@ function convertSubkey(sk, { topLevel = false, arrayItem = false, warnings }) {
   }
   if (Array.isArray(sk.pfm_range_list) && sk.pfm_range_list.length) {
     const rangelist = sanitizeScalarList(sk.pfm_range_list);
-    if (rangelist) out.rangelist = rangelist;
+    if (rangelist) {
+      out.rangelist = rangelist;
+      const originalLen = Math.min(sk.pfm_range_list.length, 50);
+      // Titles stay aligned only when no non-scalars were dropped.
+      if (
+        Array.isArray(sk.pfm_range_list_titles) &&
+        sk.pfm_range_list_titles.length === sk.pfm_range_list.length &&
+        rangelist.length === originalLen
+      ) {
+        out.rangelistTitles = sk.pfm_range_list_titles
+          .slice(0, rangelist.length)
+          .map(t => String(unwrapScalar(t)).slice(0, 200));
+      }
+    }
   }
   const range = {};
   if (typeof sk.pfm_range_min === "number") range.min = sk.pfm_range_min;

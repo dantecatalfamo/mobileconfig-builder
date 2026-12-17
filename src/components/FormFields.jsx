@@ -10,6 +10,7 @@ import { hasOwn, isSafePlistKey } from "../lib/parse";
 import { FieldLabel } from "./FieldLabel";
 import { isTyped } from "../lib/plistValue";
 import { isSecretKeyName } from "../lib/secrets";
+import { rangelistOptionLabel } from "../lib/rangelistLabels";
 
 const TYPE_MAP = {
   "<string>": "text",
@@ -410,13 +411,32 @@ export function FieldInput({
     return <ReadOnlyValue value={value} />;
   if (keyDef.rangelist)
     return (
-      <select value={value ?? ""} onChange={e => onChange(e.target.value)}>
+      <select
+        value={value ?? ""}
+        onChange={e => {
+          const raw = e.target.value;
+          if (raw === "") return onChange(raw);
+          if (keyDef.type === "<integer>" || keyDef.type === "<real>") {
+            const num = Number(raw);
+            return onChange(Number.isNaN(num) ? raw : num);
+          }
+          onChange(raw);
+        }}
+      >
         <option value="">— select —</option>
-        {keyDef.rangelist.map(opt => (
-          <option key={String(opt)} value={String(opt)}>
-            {String(opt)}
-          </option>
-        ))}
+        {keyDef.rangelist.map(opt => {
+          const raw = String(opt);
+          const label = rangelistOptionLabel(keyDef, opt);
+          return (
+            <option
+              key={raw}
+              value={raw}
+              title={label !== raw ? raw : undefined}
+            >
+              {label}
+            </option>
+          );
+        })}
       </select>
     );
   if (inputType === "checkbox")

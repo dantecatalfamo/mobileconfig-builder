@@ -276,7 +276,7 @@ export function parseDeclarationJSON(jsonString, schemasData) {
     throw new Error(`Invalid JSON: ${e.message}`);
   }
   parsed = sanitizeJsonValue(parsed);
-  const array = Array.isArray(parsed) ? parsed : [parsed];
+  let array = Array.isArray(parsed) ? parsed : [parsed];
 
   const typeToId = Object.create(null);
   for (const [key, schema] of Object.entries(schemasData.declarations || {})) {
@@ -285,6 +285,12 @@ export function parseDeclarationJSON(jsonString, schemasData) {
   }
 
   const warnings = [];
+  if (array.length > MAX_PAYLOADS) {
+    warnings.push(
+      `Only the first ${MAX_PAYLOADS} of ${array.length} declarations were imported.`,
+    );
+    array = array.slice(0, MAX_PAYLOADS);
+  }
   const declarations = [];
   for (const entry of array) {
     if (!entry || typeof entry !== "object") continue;

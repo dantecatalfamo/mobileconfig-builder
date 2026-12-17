@@ -1,6 +1,10 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { generateDeclarationJSON } from "../lib/serialize";
-import { parseDeclarationJSON, assertFileSize } from "../lib/parse";
+import {
+  parseDeclarationJSON,
+  assertFileSize,
+  MAX_PAYLOADS,
+} from "../lib/parse";
 import { anyRuleMet, keyExcluded, validateDeclarative } from "../lib/validation";
 import { recordMilestone } from "../lib/milestones";
 import { buildDefaultValues } from "../lib/schema";
@@ -91,17 +95,26 @@ export function DeclarativeMode({ schemasData }) {
     });
 
   const addDeclaration = id => {
+    if (declarations.length >= MAX_PAYLOADS) {
+      setWarnings([
+        `Declaration limit reached (${MAX_PAYLOADS}). Remove a declaration before adding another.`,
+      ]);
+      return;
+    }
     setTouched(true);
-    setDeclarations(ds => [
-      ...ds,
-      {
-        id: crypto.randomUUID(),
-        declarationId: id,
-        identifier: crypto.randomUUID(),
-        serverToken: crypto.randomUUID(),
-        values: buildDefaultValues(schemasData.declarations[id]?.payloadkeys),
-      },
-    ]);
+    setDeclarations(ds => {
+      if (ds.length >= MAX_PAYLOADS) return ds;
+      return [
+        ...ds,
+        {
+          id: crypto.randomUUID(),
+          declarationId: id,
+          identifier: crypto.randomUUID(),
+          serverToken: crypto.randomUUID(),
+          values: buildDefaultValues(schemasData.declarations[id]?.payloadkeys),
+        },
+      ];
+    });
   };
   const updateDeclaration = (id, patch) => {
     setTouched(true);
@@ -321,7 +334,9 @@ export function DeclarativeMode({ schemasData }) {
 
                       {/* Declaration identity fields */}
                       <div className="fields decl-identity-fields">
-                        <div className="field">
+                        <div
+                          className={`field ${showErrors && !d.identifier?.trim() ? "field-missing" : ""}`}
+                        >
                           <LabelWithHelp
                             label="Identifier"
                             required
@@ -349,7 +364,9 @@ export function DeclarativeMode({ schemasData }) {
                             placeholder="Unique identifier (UUID recommended)"
                           />
                         </div>
-                        <div className="field">
+                        <div
+                          className={`field ${showErrors && !d.serverToken?.trim() ? "field-missing" : ""}`}
+                        >
                           <LabelWithHelp
                             label="Server Token"
                             required

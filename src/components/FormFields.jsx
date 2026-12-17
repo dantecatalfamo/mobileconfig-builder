@@ -107,16 +107,18 @@ export function keyIsSet(keyDef, value) {
   return true;
 }
 
-/** Show Unset for set values, and for empty optional dicts ({}) so + Add can return. */
+/** Show Unset for set values, empty optional dicts ({}), and empty arrays. */
 export function keyCanUnset(keyDef, value) {
   if (keyDef?.presence === "required") return false;
   if (keyIsSet(keyDef, value)) return true;
-  return (
+  if (
     keyDef?.type === "<dictionary>" &&
     value != null &&
     typeof value === "object" &&
     !Array.isArray(value)
-  );
+  )
+    return true;
+  return keyDef?.type === "<array>" && Array.isArray(value);
 }
 
 // Reset a key to its schema default — or remove it entirely when it has no

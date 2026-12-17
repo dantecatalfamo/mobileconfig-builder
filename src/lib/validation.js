@@ -265,6 +265,7 @@ export function validateDeclarative(schemasData, declarations) {
     const keys = schemasData.declarations[d.declarationId]?.payloadkeys;
     const errs = [];
     if (!d.identifier?.trim()) errs.push("Identifier is required");
+    if (!d.serverToken?.trim()) errs.push("Server Token is required");
     errs.push(
       ...collectMissing(keys, d.values, undefined, d.declarationId),
       ...collectInvalid(keys, d.values, d.declarationId),

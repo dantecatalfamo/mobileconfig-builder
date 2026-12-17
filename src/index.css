@@ -1582,6 +1582,10 @@ textarea {
 .footer-info a:hover {
   color: var(--text2);
 }
+.footer-info a.schema-stale {
+  color: var(--orange);
+  font-weight: 600;
+}
 .license-details summary {
   font-size: 12px;
   color: var(--text3);

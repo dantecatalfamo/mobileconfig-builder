@@ -35,4 +35,4 @@ npm run update-schemas:pull   # pull latest from Apple's repo + regenerate src/s
 npm run build
 ```
 
-`npm run update-schemas` regenerates from the current submodule checkout without fetching. The `prebuild` hook runs this automatically on every build.
+`npm run update-schemas` regenerates from the current submodule checkout without fetching. The `prebuild` hook runs this automatically on every build. The generator records the submodule README OS version as `_meta.appleOSVersion`. The footer compares that to GitHub `release` (not `seed_*`) and links when a newer dump is available.

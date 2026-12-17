@@ -15,6 +15,7 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { execSync } from "child_process";
 import yaml from "js-yaml";
+import { liveVersionFromReadme } from "../src/lib/appleSchemaFreshness.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -274,6 +275,15 @@ try {
   );
 }
 
+let appleOSVersion;
+try {
+  appleOSVersion = liveVersionFromReadme(
+    readFileSync(join(DM, "README.md"), "utf8"),
+  );
+} catch {
+  /* submodule README missing */
+}
+
 // ── Write bundle ──────────────────────────────────────────────────────────────
 const bundle = {
   _meta: {
@@ -281,6 +291,7 @@ const bundle = {
     profileCount: Object.keys(profiles).length,
     declarationCount: Object.keys(declarations).length,
     source: "https://github.com/apple/device-management",
+    ...(appleOSVersion ? { appleOSVersion } : {}),
   },
   _appleLicense: appleLicense,
   commonPayloadKeys: deref(common?.payloadkeys ?? []),
@@ -294,3 +305,4 @@ writeFileSync(OUT_FILE, JSON.stringify(bundle, null, 2));
 
 const sizeKB = Math.round(readFileSync(OUT_FILE).length / 1024);
 console.log(`✓ Wrote ${OUT_FILE}  (${sizeKB} KB)`);
+if (appleOSVersion) console.log(`  Apple schema OS ${appleOSVersion}`);

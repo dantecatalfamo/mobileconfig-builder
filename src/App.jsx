@@ -3,13 +3,37 @@ import { MDMMode } from "./components/MDMMode";
 import { DeclarativeMode } from "./components/DeclarativeMode";
 import schemasData from "./schemas.json";
 import { initTooltips } from "./lib/tooltip";
+import {
+  compareDottedVersion,
+  fetchLiveAppleSchemaVersion,
+} from "./lib/appleSchemaFreshness";
 
 export default function App() {
   const [mode, setMode] = useState("mdm");
+  const bakedAppleOS = schemasData._meta?.appleOSVersion || "";
+  const [schemaStale, setSchemaStale] = useState(null);
 
   useEffect(() => {
     initTooltips();
   }, []);
+
+  useEffect(() => {
+    if (!bakedAppleOS) return undefined;
+    const ac = new AbortController();
+    (async () => {
+      try {
+        const { live, commitsUrl } = await fetchLiveAppleSchemaVersion({
+          signal: ac.signal,
+        });
+        if (compareDottedVersion(live, bakedAppleOS) > 0) {
+          setSchemaStale({ baked: bakedAppleOS, live, commitsUrl });
+        }
+      } catch {
+        /* offline / blocked / parse miss — leave the footer unchanged */
+      }
+    })();
+    return () => ac.abort();
+  }, [bakedAppleOS]);
 
   return (
     <div className="app">
@@ -66,6 +90,21 @@ export default function App() {
             {new Date(schemasData._meta.generatedAt).toLocaleDateString(
               undefined,
               { year: "numeric", month: "short", day: "numeric" },
+            )}
+            {bakedAppleOS ? ` · Apple ${bakedAppleOS}` : ""}
+            {schemaStale && (
+              <>
+                {" · "}
+                <a
+                  className="schema-stale"
+                  href={schemaStale.commitsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-tip={`Baked catalog is ${schemaStale.baked}; GitHub release is ${schemaStale.live}. Rebuild with update-schemas:pull.`}
+                >
+                  Apple schema {schemaStale.live} available
+                </a>
+              </>
             )}
           </span>
         </div>

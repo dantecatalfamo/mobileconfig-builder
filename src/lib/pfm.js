@@ -109,16 +109,15 @@ async function readCappedText(res, maxChars, label) {
 }
 
 // iMazing Profile Editor's default manifest source: DigiDNA's fork of
-// ProfileManifests. `branch` is pinned to a commit SHA of imazing_standard
-// (supply-chain: rebuild to refresh). Scoped to managed-preferences
+// ProfileManifests, branch imazing_standard (the app's online repository
+// default). The default import is scoped to the managed-preferences
 // categories (apps + Apple preference domains): ManifestsApple is excluded
 // because those payload types are already covered by Apple's official
 // schemas in this builder and should not be overridden by PFMs, and the
 // ManagedPreferencesDeveloper demo manifests are not production payloads.
 export const DEFAULT_PFM_SOURCE = {
   repo: "DigiDNA/ProfileManifests",
-  // Pinned tip of imazing_standard as of 2026-12-11
-  branch: "c1d025439b588949ce7e7e1ac10aacd70ea6c6b4",
+  branch: "imazing_standard",
   pathPrefixes: [
     "Manifests/ManagedPreferencesApple/",
     "Manifests/ManagedPreferencesApplications/",

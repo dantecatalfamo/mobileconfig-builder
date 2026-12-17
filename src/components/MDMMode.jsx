@@ -702,7 +702,7 @@ export function MDMMode({ schemasData }) {
               style={
                 importBusy ? { opacity: 0.65, cursor: "wait" } : undefined
               }
-              data-tip={`Load the default iMazing Profile Editor manifests from github.com/${DEFAULT_PFM_SOURCE.repo} (pinned ${DEFAULT_PFM_SOURCE.branch.slice(0, 12)}…)`}
+              data-tip={`Same catalog as iMazing Profile Editor: github.com/${DEFAULT_PFM_SOURCE.repo} (${DEFAULT_PFM_SOURCE.branch}).`}
             >
               {pfmStatus || "Import PFM Manifest(s)"}
             </button>

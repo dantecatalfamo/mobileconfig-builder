@@ -131,6 +131,123 @@ export function unsetKeyValue(values, keyDef) {
   return next;
 }
 
+
+/** Short label for a collapsed array-of-dict row (PPPC IdentityDict, etc.). */
+function dictItemSummary(item, itemSchema) {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return "";
+  const parts = [];
+  const idKeys = [
+    "Identifier",
+    "BundleIdentifier",
+    "Name",
+    "PayloadDisplayName",
+    "Title",
+    "SSID_STR",
+    "UserName",
+    "AccountDescription",
+    "Label",
+  ];
+  for (const k of idKeys) {
+    const v = item[k];
+    if (v != null && v !== "" && typeof v !== "object") {
+      parts.push(String(v));
+      break;
+    }
+  }
+  if (item.Authorization != null && item.Authorization !== "")
+    parts.push(String(item.Authorization));
+  else if (item.Allowed === true || item.Allowed === "true") parts.push("Allow");
+  else if (item.Allowed === false || item.Allowed === "false")
+    parts.push("Deny");
+  if (!parts.length && itemSchema?.subkeys) {
+    for (const sk of itemSchema.subkeys) {
+      const v = item[sk.key];
+      if (v == null || v === "" || typeof v === "object") continue;
+      parts.push(String(v));
+      if (parts.length >= 2) break;
+    }
+  }
+  return parts.join(" · ");
+}
+
+function dictItemHasValues(item) {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+  return Object.values(item).some(v => v != null && v !== "");
+}
+
+function ArrayDictItem({
+  itemSchema,
+  value,
+  onChange,
+  onRemove,
+  showErrors,
+  payloadSupportedOS,
+  domain,
+}) {
+  const [open, setOpen] = useState(() => !dictItemHasValues(value));
+  const missingRequired =
+    !!showErrors &&
+    (itemSchema?.subkeys || []).some(sk => {
+      if (keyExcluded(sk, value, domain)) return false;
+      const required =
+        sk.presence === "required" ||
+        anyRuleMet(sk.conditionals, value, domain);
+      return required && isEmpty(value?.[sk.key]);
+    });
+  const expanded = open || missingRequired;
+  const title = itemSchema?.title || itemSchema?.key || "Item";
+  const summary = dictItemSummary(value, itemSchema) || `New ${title}`;
+
+  return (
+    <div className={`array-dict-item${expanded ? "" : " is-collapsed"}`}>
+      <div
+        className="array-dict-header"
+        onClick={() => setOpen(s => !s)}
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
+        onKeyDown={e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setOpen(s => !s);
+          }
+        }}
+      >
+        <span className="array-dict-collapse-arrow">
+          {expanded ? "▼" : "▶"}
+        </span>
+        <span className="array-dict-summary" title={summary}>
+          <span className="array-dict-summary-title">{title}</span>
+          <span className="array-dict-summary-detail">{summary}</span>
+        </span>
+        <button
+          type="button"
+          className="rm-btn"
+          onClick={e => {
+            e.stopPropagation();
+            onRemove();
+          }}
+          data-tip="Remove this item."
+        >
+          ×
+        </button>
+      </div>
+      {expanded && (
+        <div className="array-dict-body">
+          <DictField
+            keyDef={itemSchema}
+            value={value}
+            onChange={onChange}
+            showErrors={showErrors}
+            payloadSupportedOS={payloadSupportedOS}
+            domain={domain}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ArrayField({
   keyDef,
   value = [],
@@ -161,55 +278,58 @@ export function ArrayField({
   const update = (i, v) => onChange(arr.map((x, idx) => (idx === i ? v : x)));
   return (
     <div className="array-field">
-      {arr.map((item, i) => (
-        <div key={i} className="array-item">
-          {itemIsDic ? (
-            <div className="array-dict-item">
-              <DictField
-                keyDef={itemSchema}
-                value={item}
-                onChange={v => update(i, v)}
-                showErrors={showErrors}
-                payloadSupportedOS={payloadSupportedOS}
-                domain={domain}
-              />
-            </div>
-          ) : itemIsArr ? (
-            <div className="array-dict-item">
-              {itemSchema.subkeys?.length ? (
-                <ArrayField
-                  keyDef={itemSchema}
-                  value={Array.isArray(item) ? item : []}
-                  onChange={v => update(i, v)}
-                  showErrors={showErrors}
-                  payloadSupportedOS={payloadSupportedOS}
-                  domain={domain}
-                />
-              ) : (
-                <span className="dict-empty">
-                  <em>Nested items not configurable (recursive schema)</em>
-                </span>
-              )}
-            </div>
-          ) : item != null && typeof item === "object" ? (
-            <ReadOnlyValue value={item} />
-          ) : (
-            <input
-              type="text"
+      {arr.map((item, i) =>
+        itemIsDic ? (
+          <div key={i} className="array-item array-item-dict">
+            <ArrayDictItem
+              itemSchema={itemSchema}
               value={item}
-              placeholder={itemSchema?.title || itemSchema?.key || "Value"}
-              onChange={e => update(i, e.target.value)}
+              onChange={v => update(i, v)}
+              onRemove={() => remove(i)}
+              showErrors={showErrors}
+              payloadSupportedOS={payloadSupportedOS}
+              domain={domain}
             />
-          )}
-          <button
-            className="rm-btn"
-            onClick={() => remove(i)}
-            data-tip="Remove this item."
-          >
-            ×
-          </button>
-        </div>
-      ))}
+          </div>
+        ) : (
+          <div key={i} className="array-item">
+            {itemIsArr ? (
+              <div className="array-dict-item">
+                {itemSchema.subkeys?.length ? (
+                  <ArrayField
+                    keyDef={itemSchema}
+                    value={Array.isArray(item) ? item : []}
+                    onChange={v => update(i, v)}
+                    showErrors={showErrors}
+                    payloadSupportedOS={payloadSupportedOS}
+                    domain={domain}
+                  />
+                ) : (
+                  <span className="dict-empty">
+                    <em>Nested items not configurable (recursive schema)</em>
+                  </span>
+                )}
+              </div>
+            ) : item != null && typeof item === "object" ? (
+              <ReadOnlyValue value={item} />
+            ) : (
+              <input
+                type="text"
+                value={item}
+                placeholder={itemSchema?.title || itemSchema?.key || "Value"}
+                onChange={e => update(i, e.target.value)}
+              />
+            )}
+            <button
+              className="rm-btn"
+              onClick={() => remove(i)}
+              data-tip="Remove this item."
+            >
+              ×
+            </button>
+          </div>
+        ),
+      )}
       <button className="add-btn" onClick={add}>
         + Add {itemSchema?.title || itemSchema?.key || "item"}
       </button>

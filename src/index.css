@@ -1177,12 +1177,68 @@ textarea {
   white-space: pre;
 }
 
+.array-item-dict {
+  width: 100%;
+}
 .array-dict-item {
   flex: 1;
   border: 1px solid var(--border2);
   border-radius: var(--radius);
   background: var(--bg);
   padding: 10px;
+  min-width: 0;
+}
+.array-dict-item.is-collapsed {
+  padding: 0;
+}
+.array-dict-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+}
+.array-dict-item:not(.is-collapsed) .array-dict-header {
+  margin: -10px -10px 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border2);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface3);
+}
+.array-dict-header:hover {
+  background: var(--surface3);
+}
+.array-dict-collapse-arrow {
+  color: var(--text2);
+  font-size: 10px;
+  width: 12px;
+  flex-shrink: 0;
+}
+.array-dict-summary {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow: hidden;
+}
+.array-dict-summary-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  flex-shrink: 0;
+}
+.array-dict-summary-detail {
+  font-size: 12px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.array-dict-body {
+  min-width: 0;
 }
 
 /*  Download button (header)  */

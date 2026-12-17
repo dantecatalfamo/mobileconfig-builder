@@ -156,43 +156,82 @@ function findKey(payloadkeys, key) {
   return (payloadkeys || []).find(k => k.key === key) || null;
 }
 
+const AE_RECEIVER_KEYS = new Set([
+  "AEReceiverIdentifier",
+  "AEReceiverIdentifierType",
+  "AEReceiverCodeRequirement",
+]);
+
+// Authorization value only valid for Input Monitoring / Screen Recording.
+const AUTH_STANDARD_USER = "AllowStandardUserToSetSystemService";
+const AUTH_STANDARD_USER_SERVICES = new Set([
+  "ListenEvent",
+  "ScreenCapture",
+]);
+
 function applyLocalPatches(profiles) {
   const scep = profiles["com.apple.security.scep"];
-  if (!scep) return;
-  const content = findKey(scep.payloadkeys, "PayloadContent");
-  if (!content?.subkeys) return;
+  if (scep) {
+    const content = findKey(scep.payloadkeys, "PayloadContent");
+    if (content?.subkeys) {
+      // 1. Add ExtendedKeyUsage (array of OID strings) — mirrors ACME's field.
+      if (!findKey(content.subkeys, "ExtendedKeyUsage")) {
+        const ekuField = {
+          key: "ExtendedKeyUsage",
+          title: "Extended Key Usage",
+          type: "<array>",
+          presence: "optional",
+          content:
+            "An array of OID strings the device requests as the certificate's extended key usages (e.g. `1.3.6.1.5.5.7.3.2` for TLS client auth). Local override — not in Apple's upstream SCEP YAML.",
+          subkeys: [{ key: "OID", title: "OID", type: "<string>" }],
+        };
+        const after = content.subkeys.findIndex(k => k.key === "Key Usage");
+        if (after >= 0) content.subkeys.splice(after + 1, 0, ekuField);
+        else content.subkeys.push(ekuField);
+      }
 
-  // 1. Add ExtendedKeyUsage (array of OID strings) — mirrors ACME's field.
-  if (!findKey(content.subkeys, "ExtendedKeyUsage")) {
-    const ekuField = {
-      key: "ExtendedKeyUsage",
-      title: "Extended Key Usage",
-      type: "<array>",
-      presence: "optional",
-      content:
-        "An array of OID strings the device requests as the certificate's extended key usages (e.g. `1.3.6.1.5.5.7.3.2` for TLS client auth). Local override — not in Apple's upstream SCEP YAML.",
-      subkeys: [{ key: "OID", title: "OID", type: "<string>" }],
-    };
-    const after = content.subkeys.findIndex(k => k.key === "Key Usage");
-    if (after >= 0) content.subkeys.splice(after + 1, 0, ekuField);
-    else content.subkeys.push(ekuField);
+      // 2. SubjectAltName subkeys accept "string or array of strings" per Apple
+      //    docs. The YAML only types them as <string>. Promote to <array> of
+      //    <string> so multi-value SANs round-trip correctly.
+      const san = findKey(content.subkeys, "SubjectAltName");
+      if (san?.subkeys) {
+        for (const sk of san.subkeys) {
+          if (sk.type === "<string>") {
+            const origTitle = sk.title;
+            const origKey = sk.key;
+            const origContent = sk.content;
+            sk.type = "<array>";
+            sk.content = origContent
+              ? `${origContent} Accepts one or more values.`
+              : "Accepts one or more values.";
+            sk.subkeys = [
+              { key: origKey, title: origTitle, type: "<string>" },
+            ];
+          }
+        }
+      }
+    }
   }
 
-  // 2. SubjectAltName subkeys accept "string or array of strings" per Apple
-  //    docs. The YAML only types them as <string>. Promote to <array> of
-  //    <string> so multi-value SANs round-trip correctly.
-  const san = findKey(content.subkeys, "SubjectAltName");
-  if (san?.subkeys) {
-    for (const sk of san.subkeys) {
-      if (sk.type === "<string>") {
-        const origTitle = sk.title;
-        const origKey = sk.key;
-        const origContent = sk.content;
-        sk.type = "<array>";
-        sk.content = origContent
-          ? `${origContent} Accepts one or more values.`
-          : "Accepts one or more values.";
-        sk.subkeys = [{ key: origKey, title: origTitle, type: "<string>" }];
+  // 3. PPPC IdentityDict is YAML-anchored onto every service, so Apple's
+  //    shared keys appear under services where they are not valid:
+  //    - AEReceiver* only for AppleEvents
+  //    - Authorization AllowStandardUserToSetSystemService only for
+  //      ListenEvent / ScreenCapture
+  const pppc = profiles["com.apple.TCC.configuration-profile-policy"];
+  const services = findKey(pppc?.payloadkeys, "Services");
+  for (const service of services?.subkeys || []) {
+    const identity = findKey(service?.subkeys, "IdentityDict");
+    if (!identity?.subkeys) continue;
+    if (service?.key !== "AppleEvents") {
+      identity.subkeys = identity.subkeys.filter(
+        sk => !AE_RECEIVER_KEYS.has(sk.key),
+      );
+    }
+    if (!AUTH_STANDARD_USER_SERVICES.has(service?.key)) {
+      const auth = findKey(identity.subkeys, "Authorization");
+      if (Array.isArray(auth?.rangelist)) {
+        auth.rangelist = auth.rangelist.filter(v => v !== AUTH_STANDARD_USER);
       }
     }
   }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   isEmpty,
   anyEntryKeys,
@@ -194,7 +194,12 @@ function ArrayDictItem({
         anyRuleMet(sk.conditionals, value, domain);
       return required && isEmpty(value?.[sk.key]);
     });
-  const expanded = open || missingRequired;
+  // Expand when validation first reports missing required keys, but still
+  // let the user collapse the row afterward.
+  useEffect(() => {
+    if (missingRequired) setOpen(true);
+  }, [missingRequired]);
+  const expanded = open;
   const title = itemSchema?.title || itemSchema?.key || "Item";
   const summary = dictItemSummary(value, itemSchema) || `New ${title}`;
 
@@ -248,6 +253,9 @@ function ArrayDictItem({
   );
 }
 
+let arrayRowSeq = 0;
+const nextArrayRowId = () => `row-${++arrayRowSeq}`;
+
 export function ArrayField({
   keyDef,
   value = [],
@@ -256,6 +264,7 @@ export function ArrayField({
   payloadSupportedOS,
   domain,
 }) {
+  const idsRef = useRef([]);
   if (keyDef.subkeys === null) {
     return (
       <span className="dict-empty">
@@ -273,14 +282,27 @@ export function ArrayField({
   const itemSchema = keyDef.subkeys?.[0];
   const itemIsDic = itemSchema?.type === "<dictionary>";
   const itemIsArr = itemSchema?.type === "<array>";
-  const add = () => onChange([...arr, itemIsDic ? {} : itemIsArr ? [] : ""]);
-  const remove = i => onChange(arr.filter((_, idx) => idx !== i));
+  if (idsRef.current.length > arr.length)
+    idsRef.current = idsRef.current.slice(0, arr.length);
+  while (idsRef.current.length < arr.length)
+    idsRef.current.push(nextArrayRowId());
+  const add = () => {
+    idsRef.current = [...idsRef.current, nextArrayRowId()];
+    onChange([...arr, itemIsDic ? {} : itemIsArr ? [] : ""]);
+  };
+  const remove = i => {
+    idsRef.current = idsRef.current.filter((_, idx) => idx !== i);
+    onChange(arr.filter((_, idx) => idx !== i));
+  };
   const update = (i, v) => onChange(arr.map((x, idx) => (idx === i ? v : x)));
   return (
     <div className="array-field">
       {arr.map((item, i) =>
         itemIsDic ? (
-          <div key={i} className="array-item array-item-dict">
+          <div
+            key={idsRef.current[i]}
+            className="array-item array-item-dict"
+          >
             <ArrayDictItem
               itemSchema={itemSchema}
               value={item}
@@ -292,7 +314,7 @@ export function ArrayField({
             />
           </div>
         ) : (
-          <div key={i} className="array-item">
+          <div key={idsRef.current[i]} className="array-item">
             {itemIsArr ? (
               <div className="array-dict-item">
                 {itemSchema.subkeys?.length ? (

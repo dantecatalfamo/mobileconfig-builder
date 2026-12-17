@@ -1,6 +1,15 @@
-import { isEmpty, anyEntryKeys } from "../lib/validation";
+import { useState } from "react";
+import {
+  isEmpty,
+  anyEntryKeys,
+  anyRuleMet,
+  keyExcluded,
+  safeFormatPattern,
+} from "../lib/validation";
+import { hasOwn, isSafePlistKey } from "../lib/parse";
 import { FieldLabel } from "./FieldLabel";
 import { isTyped } from "../lib/plistValue";
+import { isSecretKeyName } from "../lib/secrets";
 
 const TYPE_MAP = {
   "<string>": "text",
@@ -14,12 +23,120 @@ const TYPE_MAP = {
 };
 export const getInputType = kd => TYPE_MAP[kd.type || "<string>"] || "text";
 
+export function isSecretKey(keyDef) {
+  return isSecretKeyName(keyDef?.key || "", keyDef?.title || "");
+}
+
+function SecretTextInput({
+  value,
+  onChange,
+  inputType = "text",
+  min,
+  max,
+  pattern,
+  rows,
+  multiline = false,
+}) {
+  const [revealed, setRevealed] = useState(false);
+  const toggle = (
+    <button
+      type="button"
+      className="reveal-btn"
+      onClick={() => setRevealed(r => !r)}
+      data-tip={
+        revealed ? "Hide this secret value." : "Show this secret value."
+      }
+      aria-pressed={revealed}
+      aria-label={revealed ? "Hide value" : "Reveal value"}
+    >
+      {revealed ? "Hide" : "Reveal"}
+    </button>
+  );
+  if (multiline) {
+    return (
+      <div className="secret-field">
+        <textarea
+          value={value ?? ""}
+          onChange={e => onChange(e.target.value)}
+          rows={rows || 3}
+          autoComplete="off"
+          spellCheck={false}
+          className={revealed ? undefined : "secret-masked"}
+          style={revealed ? undefined : { WebkitTextSecurity: "disc" }}
+        />
+        {toggle}
+      </div>
+    );
+  }
+  return (
+    <div className="secret-field">
+      <input
+        type={revealed ? inputType : "password"}
+        value={value ?? ""}
+        autoComplete="off"
+        spellCheck={false}
+        onChange={e =>
+          onChange(
+            inputType === "number" ? Number(e.target.value) : e.target.value,
+          )
+        }
+        min={min}
+        max={max}
+        pattern={pattern}
+      />
+      {toggle}
+    </div>
+  );
+}
+
+// Whether a value differs from the key's default (i.e. the key is "set" and
+// will be written to the exported profile). Mirrors the omission rules in
+// lib/plist.js entryLines.
+function isDefaultValue(value, def) {
+  if (typeof def === "boolean") return value === def || value === String(def);
+  // eslint-disable-next-line eqeqeq
+  return value == def;
+}
+
+export function keyIsSet(keyDef, value) {
+  if (value === undefined || value === null || value === "") return false;
+  if (keyDef?.default !== undefined && isDefaultValue(value, keyDef.default))
+    return false;
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === "object") return Object.keys(value).length > 0;
+  return true;
+}
+
+/** Show Unset for set values, empty optional dicts ({}), and empty arrays. */
+export function keyCanUnset(keyDef, value) {
+  if (keyDef?.presence === "required") return false;
+  if (keyIsSet(keyDef, value)) return true;
+  if (
+    keyDef?.type === "<dictionary>" &&
+    value != null &&
+    typeof value === "object" &&
+    !Array.isArray(value)
+  )
+    return true;
+  return keyDef?.type === "<array>" && Array.isArray(value);
+}
+
+// Reset a key to its schema default — or remove it entirely when it has no
+// default — so the exported profile carries no key at all.
+export function unsetKeyValue(values, keyDef) {
+  const next = { ...values };
+  if (keyDef?.default !== undefined) next[keyDef.key] = keyDef.default;
+  else delete next[keyDef.key];
+  return next;
+}
+
 export function ArrayField({
   keyDef,
   value = [],
   onChange,
   showErrors,
   payloadSupportedOS,
+  domain,
 }) {
   if (keyDef.subkeys === null) {
     return (
@@ -53,6 +170,7 @@ export function ArrayField({
                 onChange={v => update(i, v)}
                 showErrors={showErrors}
                 payloadSupportedOS={payloadSupportedOS}
+                domain={domain}
               />
             </div>
           ) : itemIsArr ? (
@@ -64,6 +182,7 @@ export function ArrayField({
                   onChange={v => update(i, v)}
                   showErrors={showErrors}
                   payloadSupportedOS={payloadSupportedOS}
+                  domain={domain}
                 />
               ) : (
                 <span className="dict-empty">
@@ -81,7 +200,11 @@ export function ArrayField({
               onChange={e => update(i, e.target.value)}
             />
           )}
-          <button className="rm-btn" onClick={() => remove(i)}>
+          <button
+            className="rm-btn"
+            onClick={() => remove(i)}
+            data-tip="Remove this item."
+          >
             ×
           </button>
         </div>
@@ -99,6 +222,7 @@ export function DictField({
   onChange,
   showErrors,
   payloadSupportedOS,
+  domain,
 }) {
   const subkeys = keyDef.subkeys || [];
   const anyDef = subkeys.find(sk => sk.key === "ANY");
@@ -112,21 +236,30 @@ export function DictField({
   return (
     <div className="dict-field">
       {named.map(sk => {
-        const isMissing =
-          showErrors && sk.presence === "required" && isEmpty(value[sk.key]);
+        const excluded = keyExcluded(sk, value, domain);
+        const required =
+          !excluded &&
+          (sk.presence === "required" ||
+            anyRuleMet(sk.conditionals, value, domain));
+        const isMissing = showErrors && required && isEmpty(value[sk.key]);
         return (
           <div
             key={sk.key}
-            className={`sub-field ${isMissing ? "field-missing" : ""}`}
+            className={`sub-field ${required ? "required-field" : ""} ${isMissing ? "field-missing" : ""} ${excluded ? "field-excluded" : ""}`}
           >
             <FieldLabel
               title={sk.title}
               keyName={sk.key}
               description={sk.content}
-              required={sk.presence === "required"}
+              required={required}
               supportedOS={sk.supportedOS}
               payloadSupportedOS={payloadSupportedOS}
               defaultVal={sk.default}
+              onUnset={
+                keyCanUnset(sk, value[sk.key])
+                  ? () => onChange(unsetKeyValue(value, sk))
+                  : undefined
+              }
             />
             <FieldInput
               keyDef={sk}
@@ -134,6 +267,7 @@ export function DictField({
               onChange={v => onChange({ ...value, [sk.key]: v })}
               showErrors={showErrors}
               payloadSupportedOS={payloadSupportedOS}
+              domain={domain}
             />
           </div>
         );
@@ -146,6 +280,7 @@ export function DictField({
           onChange={onChange}
           showErrors={showErrors}
           payloadSupportedOS={payloadSupportedOS}
+          domain={domain}
           missing={
             showErrors &&
             anyDef.presence === "required" &&
@@ -173,12 +308,14 @@ export function AnyEntries({
   onChange,
   showErrors,
   payloadSupportedOS,
+  domain,
   missing,
 }) {
   const entries = anyEntryKeys([], value, knownKeys);
   const noun = anyDef.title || "entry";
   const rename = (from, to) => {
-    if (to === from || to in value || knownKeys.includes(to)) return;
+    if (to === from || !isSafePlistKey(to)) return;
+    if (hasOwn(value, to) || knownKeys.includes(to)) return;
     onChange(
       Object.fromEntries(
         Object.entries(value).map(([k, v]) => [k === from ? to : k, v]),
@@ -192,7 +329,7 @@ export function AnyEntries({
   };
   const add = () => {
     let name = "key";
-    for (let i = 2; name in value || knownKeys.includes(name); i++)
+    for (let i = 2; hasOwn(value, name) || knownKeys.includes(name); i++)
       name = `key${i}`;
     onChange({ ...value, [name]: emptyValueFor(anyDef.type) });
   };
@@ -209,7 +346,11 @@ export function AnyEntries({
               aria-label="Key name"
               onChange={e => rename(k, e.target.value)}
             />
-            <button className="rm-btn" onClick={() => remove(k)}>
+            <button
+              className="rm-btn"
+              onClick={() => remove(k)}
+              data-tip="Remove this entry."
+            >
               ×
             </button>
           </div>
@@ -219,6 +360,7 @@ export function AnyEntries({
             onChange={v => onChange({ ...value, [k]: v })}
             showErrors={showErrors}
             payloadSupportedOS={payloadSupportedOS}
+            domain={domain}
           />
         </div>
       ))}
@@ -250,6 +392,7 @@ export function FieldInput({
   onChange,
   showErrors,
   payloadSupportedOS,
+  domain,
 }) {
   const inputType = getInputType(keyDef);
   const type = keyDef.type || "<string>";
@@ -295,6 +438,7 @@ export function FieldInput({
         onChange={onChange}
         showErrors={showErrors}
         payloadSupportedOS={payloadSupportedOS}
+        domain={domain}
       />
     );
   if (inputType === "dict") {
@@ -312,22 +456,43 @@ export function FieldInput({
           onChange={onChange}
           showErrors={showErrors}
           payloadSupportedOS={payloadSupportedOS}
+          domain={domain}
         />
         {keyDef.presence !== "required" && (
-          <button className="rm-dict-btn" onClick={() => onChange(undefined)}>
+          <button
+            className="rm-dict-btn"
+            onClick={() => onChange(undefined)}
+            data-tip="Remove this optional dictionary value."
+          >
             Remove
           </button>
         )}
       </div>
     );
   }
-  if (inputType === "textarea" || type === "<data>")
+  if (inputType === "textarea" || type === "<data>") {
+    if (isSecretKey(keyDef))
+      return (
+        <SecretTextInput multiline value={value} onChange={onChange} rows={3} />
+      );
     return (
       <textarea
         value={value ?? ""}
         onChange={e => onChange(e.target.value)}
         rows={3}
         placeholder={keyDef.title || keyDef.key}
+      />
+    );
+  }
+  if (isSecretKey(keyDef) && (inputType === "text" || type === "<string>"))
+    return (
+      <SecretTextInput
+        value={value}
+        onChange={onChange}
+        inputType="text"
+        min={keyDef.range?.min}
+        max={keyDef.range?.max}
+        pattern={safeFormatPattern(keyDef.format) || undefined}
       />
     );
   return (
@@ -341,7 +506,7 @@ export function FieldInput({
       }
       min={keyDef.range?.min}
       max={keyDef.range?.max}
-      pattern={keyDef.format}
+      pattern={safeFormatPattern(keyDef.format) || undefined}
     />
   );
 }
